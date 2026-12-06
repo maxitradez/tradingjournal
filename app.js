@@ -1752,13 +1752,10 @@
         if (!accessToken) throw new Error('Your session expired. Sign in again.');
         var payload = { action: 'connect', account_id: account.id };
         fields.forEach(function (field) { payload[field.name] = form.elements[field.name].value.trim(); });
-        var response = await fetch('https://dnhpoimokvmpwvlvtqrh.supabase.co/functions/v1/mt5-sync', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + accessToken, 'apikey': authClient.supabaseKey || '' },
-          body: JSON.stringify(payload)
-        });
-        var result = await response.json();
-        if (!response.ok || !result.success) throw new Error(result.error || 'Could not create the MT5 connection.');
+        var invokeResult = await authClient.functions.invoke('mt5-sync', { body: payload });
+        if (invokeResult.error) throw invokeResult.error;
+        var result = invokeResult.data || {};
+        if (!result.success || !result.token) throw new Error(result.error || 'Could not create the MT5 connection.');
         form.hidden = true;
         tokenPanel.hidden = false;
         tokenPanel.textContent = '';

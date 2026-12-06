@@ -123,7 +123,7 @@ bool SendBatch(string deals_json, ulong batch_last_ticket)
       ArrayResize(request, copied - 1);
 
    string headers = "Content-Type: application/json\r\n";
-   headers += "apikey: " + PIPBOOK_PUBLISHABLE_KEY + "\\r\\n";
+   headers += "apikey: " + PIPBOOK_PUBLISHABLE_KEY + "\r\n";
    headers += "x-pipbook-token: " + PIPBOOK_CONNECTION_TOKEN + "\r\n";
 
    ResetLastError();

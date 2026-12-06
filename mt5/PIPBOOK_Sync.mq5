@@ -168,20 +168,21 @@ void SyncHistory()
    ulong last_ticket = LoadLastTicket();
    int total = HistoryDealsTotal();
    ulong tickets[];
-   ArrayResize(tickets, 0);
+   ArrayResize(tickets, total);
+   int found = 0;
 
    for(int i = 0; i < total; i++)
    {
       ulong ticket = HistoryDealGetTicket(i);
       if(ticket > last_ticket)
       {
-         int size = ArraySize(tickets);
-         ArrayResize(tickets, size + 1);
-         tickets[size] = ticket;
+         tickets[found] = ticket;
+         found++;
       }
    }
 
-   if(ArraySize(tickets) == 0)
+   ArrayResize(tickets, found);
+   if(found == 0)
       return;
 
    ArraySort(tickets);
@@ -226,7 +227,11 @@ int OnInit()
    }
 
    string account_login = ULongText((ulong)AccountInfoInteger(ACCOUNT_LOGIN));
-   g_state_file = "PIPBOOK_MT5_" + account_login + ".txt";
+   string account_server = AccountInfoString(ACCOUNT_SERVER);
+   StringReplace(account_server, " ", "_");
+   StringReplace(account_server, "/", "_");
+   StringReplace(account_server, ":", "_");
+   g_state_file = "PIPBOOK_MT5_" + account_login + "_" + account_server + ".txt";
 
    Print("PIPBOOK MT5 sync started. Read-only mode; no trade actions are performed.");
    if(!EventSetTimer(SYNC_INTERVAL_SECONDS))

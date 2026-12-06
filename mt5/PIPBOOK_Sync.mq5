@@ -3,6 +3,7 @@
 #property description "PIPBOOK read-only MT5 history synchronizer"
 
 input string PIPBOOK_CONNECTION_TOKEN = "";
+input string PIPBOOK_PUBLISHABLE_KEY = "sb_publishable_K3aYoy23xLxLpYfX94i_Mg_DwxyWscV";
 input string PIPBOOK_ENDPOINT = "https://dnhpoimokvmpwvlvtqrh.supabase.co/functions/v1/mt5-sync";
 input int    SYNC_INTERVAL_SECONDS = 60;
 input int    SERVER_UTC_OFFSET_HOURS = 0;

@@ -231,7 +231,7 @@ int OnInit()
    StringReplace(account_server, " ", "_");
    StringReplace(account_server, "/", "_");
    StringReplace(account_server, ":", "_");
-   g_state_file = "PIPBOOK_MT5_" + account_login + "_" + account_server + ".txt";
+   g_state_file = "PIPBOOK_MT5_" + account_login + "_" + account_server + "_" + StringSubstr(PIPBOOK_CONNECTION_TOKEN, 0, 12) + ".txt";
 
    Print("PIPBOOK MT5 sync started. Read-only mode; no trade actions are performed.");
    if(!EventSetTimer(SYNC_INTERVAL_SECONDS))

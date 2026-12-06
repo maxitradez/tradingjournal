@@ -26,12 +26,16 @@ function randomToken() {
   return hex(bytes);
 }
 
-function integerString(value: unknown, required = false): string | null {
-  if (value === null || value === undefined || value === "") return required ? null : null;
+function integerString(value: unknown): string | null {
+  if (value === null || value === undefined || value === "") return null;
   const s = String(value);
-  return /^\d{1,20}$/.test(s) ? s : null;
+  if (!/^\\d{1,19}$/.test(s)) return null;
+  try {
+    return BigInt(s) <= 9223372036854775807n ? s : null;
+  } catch {
+    return null;
+  }
 }
-
 function decimalString(value: unknown, fallback = "0"): string | null {
   if (value === null || value === undefined || value === "") return fallback;
   const s = String(value);
@@ -100,7 +104,7 @@ Deno.serve(async (req: Request) => {
       const brokerName = String(body?.broker_name || "").trim().slice(0, 120) || null;
       const serverName = String(body?.server_name || "").trim().slice(0, 120) || null;
       const mt5Login = String(body?.mt5_login || "").trim().slice(0, 40) || null;
-      const terminalBuild = Number.isInteger(Number(body?.terminal_build)) ? Number(body.terminal_build) : null;
+      const terminalBuild = body?.terminal_build !== "" && body?.terminal_build != null && Number.isInteger(Number(body.terminal_build)) ? Number(body.terminal_build) : null;
 
       const { data: connection, error: connectionError } = await admin
         .from("mt5_connections")

@@ -1646,6 +1646,144 @@
       return false;
     }
   }
+  function openMt5ConnectDialog() {
+    if (!authUser || !authClient || !state.activeAccount || state.dataState === 'cloud-loading') return;
+    var account = state.activeAccount;
+    var overlay = h('div', { class: 'rules-overlay' });
+    var dialog = h('section', { class: 'rules-dialog', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'mt5-dialog-title' });
+    var body = h('div', { class: 'rules-form' });
+    var list = h('div', { class: 'rules-fields' });
+    var error = h('p', { class: 'rules-error', role: 'alert', hidden: true });
+    var form = h('form', { class: 'rules-form' });
+    var tokenPanel = h('div', { class: 'rules-disclaimer', hidden: true });
+    var activeConnection = false;
+
+    dialog.appendChild(h('div', { class: 'rules-dialog-head' },
+      h('div', {}, h('span', { class: 'rules-eyebrow', text: 'BROKER CONNECTION' }),
+        h('h2', { id: 'mt5-dialog-title', text: 'MT5 synchronization' }),
+        h('p', { text: account.account_name || 'Active account' })),
+      h('button', { type: 'button', class: 'btn btn-sm', text: 'Close', 'aria-label': 'Close MT5 connection dialog', onclick: function () { overlay.remove(); } })
+    ));
+    body.appendChild(h('p', { class: 'rules-intro', text: 'Connect this PIPBOOK account to MetaTrader 5 desktop. PIPBOOK receives deal history only; it cannot place, modify or close trades.' }));
+    body.appendChild(list);
+    body.appendChild(error);
+    body.appendChild(tokenPanel);
+    dialog.appendChild(body);
+    overlay.appendChild(dialog);
+    overlay.addEventListener('click', function (event) { if (event.target === overlay) overlay.remove(); });
+    document.body.appendChild(overlay);
+
+    function showError(message) {
+      error.textContent = message;
+      error.hidden = false;
+    }
+    function renderConnections() {
+      list.textContent = '';
+      activeConnection = false;
+      var loading = h('p', { class: 'rules-intro', text: 'Checking existing connections…' });
+      list.appendChild(loading);
+      authClient.from('mt5_connections')
+        .select('id, connection_name, broker_name, server_name, mt5_login, status, last_sync_at, created_at')
+        .eq('account_id', account.id)
+        .order('created_at', { ascending: false })
+        .then(function (result) {
+          list.textContent = '';
+          if (result.error) throw result.error;
+          var rows = result.data || [];
+          rows.forEach(function (connection) {
+            var row = h('div', { class: 'rules-field' });
+            row.appendChild(h('span', { class: 'rules-field-label', text: connection.connection_name || 'MT5 connection' }));
+            row.appendChild(h('small', { text: [connection.broker_name, connection.server_name, connection.mt5_login ? 'Login ' + connection.mt5_login : '', connection.last_sync_at ? 'Last sync ' + new Date(connection.last_sync_at).toLocaleString() : 'Not synced yet'].filter(Boolean).join(' · ') }));
+            var status = h('small', { text: 'Status: ' + connection.status });
+            row.appendChild(status);
+            if (connection.status === 'active') {
+              activeConnection = true;
+              row.appendChild(h('button', { type: 'button', class: 'btn btn-sm', text: 'Revoke connection', onclick: async function () {
+                if (!confirm('Revoke this MT5 connection? The EA will stop syncing. Previously imported history will remain in PIPBOOK.')) return;
+                var result = await authClient.from('mt5_connections')
+                  .update({ status: 'revoked', revoked_at: new Date().toISOString() })
+                  .eq('id', connection.id).eq('user_id', authUser.id);
+                if (result.error) { showError(result.error.message || 'Could not revoke the connection.'); return; }
+                toast('MT5 connection revoked. Existing journal history is unchanged.');
+                renderConnections();
+              } }));
+            }
+            list.appendChild(row);
+          });
+          if (!rows.length) list.appendChild(h('p', { class: 'rules-intro', text: 'No MT5 connections exist for this account yet.' }));
+          form.hidden = activeConnection;
+          if (activeConnection) {
+            list.appendChild(h('p', { class: 'rules-disclaimer', text: 'An active connection already exists for this account. Revoke it before creating a replacement token.' }));
+          }
+        })
+        .catch(function (loadError) {
+          list.textContent = '';
+          showError('Could not load MT5 connections: ' + ((loadError && loadError.message) || 'Please refresh and try again.'));
+        });
+    }
+
+    var fields = [
+      { name: 'connection_name', label: 'Connection name', value: account.account_name || 'MT5 connection', required: true },
+      { name: 'broker_name', label: 'Broker', value: account.broker || '' },
+      { name: 'server_name', label: 'MT5 server', value: '' },
+      { name: 'mt5_login', label: 'MT5 account number', value: '' },
+      { name: 'terminal_build', label: 'Terminal build (optional)', value: '', type: 'number' }
+    ];
+    var grid = h('div', { class: 'rules-fields' });
+    fields.forEach(function (field) {
+      var label = h('label', { class: 'rules-field' });
+      label.appendChild(h('span', { class: 'rules-field-label', text: field.label }));
+      label.appendChild(h('input', { name: field.name, type: field.type || 'text', value: field.value, required: !!field.required, maxlength: field.name === 'mt5_login' ? '40' : '120' }));
+      grid.appendChild(label);
+    });
+    form.appendChild(grid);
+    var actions = h('div', { class: 'rules-actions' });
+    var connect = h('button', { type: 'submit', class: 'btn btn-primary', text: 'Generate connection token' });
+    actions.appendChild(connect);
+    form.appendChild(actions);
+    form.addEventListener('submit', async function (event) {
+      event.preventDefault();
+      error.hidden = true;
+      connect.disabled = true;
+      connect.textContent = 'Creating secure connection…';
+      try {
+        var sessionResult = await authClient.auth.getSession();
+        var accessToken = sessionResult.data && sessionResult.data.session && sessionResult.data.session.access_token;
+        if (!accessToken) throw new Error('Your session expired. Sign in again.');
+        var payload = { action: 'connect', account_id: account.id };
+        fields.forEach(function (field) { payload[field.name] = form.elements[field.name].value.trim(); });
+        var response = await fetch('https://dnhpoimokvmpwvlvtqrh.supabase.co/functions/v1/mt5-sync', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + accessToken, 'apikey': authClient.supabaseKey || '' },
+          body: JSON.stringify(payload)
+        });
+        var result = await response.json();
+        if (!response.ok || !result.success) throw new Error(result.error || 'Could not create the MT5 connection.');
+        form.hidden = true;
+        tokenPanel.hidden = false;
+        tokenPanel.textContent = '';
+        tokenPanel.appendChild(h('strong', { text: 'Your one-time connection token' }));
+        tokenPanel.appendChild(h('p', { text: 'Copy this token now. PIPBOOK will not show it again after you close this dialog.' }));
+        var tokenInput = h('textarea', { rows: '3', readonly: true, class: 'field-input' });
+        tokenInput.value = result.token;
+        tokenPanel.appendChild(tokenInput);
+        tokenPanel.appendChild(h('button', { type: 'button', class: 'btn btn-primary', text: 'Copy token', onclick: async function () {
+          try { await navigator.clipboard.writeText(result.token); toast('MT5 token copied. Keep it private.'); }
+          catch (_) { tokenInput.focus(); tokenInput.select(); toast('Select and copy the token manually.'); }
+        } }));
+        tokenPanel.appendChild(h('p', { class: 'rules-intro', text: 'Next: install the PIPBOOK_Sync Expert Advisor in MT5 desktop, paste this token into its inputs, and allow WebRequest to https://dnhpoimokvmpwvlvtqrh.supabase.co in MT5 settings.' }));
+        tokenPanel.appendChild(h('p', { class: 'rules-disclaimer', text: 'The EA only reads deal history. Keep MT5 desktop running and connected for synchronization. Your MT5 master password is never requested.' }));
+        renderConnections();
+      } catch (connectError) {
+        showError((connectError && connectError.message) || 'Could not create the MT5 connection.');
+        connect.disabled = false;
+        connect.textContent = 'Generate connection token';
+      }
+    });
+    body.appendChild(form);
+    renderConnections();
+  }
+
   function openAccountRulesDialog() {
     if (!state.activeAccount || !activeCloudAdapter) return;
     var account = state.activeAccount;
@@ -1971,9 +2109,10 @@
       var add = h('button', { type: 'button', class: 'btn btn-sm', text: '+ Account', onclick: function () { openAccountDetailsDialog(false); } });
       var edit = h('button', { type: 'button', class: 'btn btn-sm', text: 'Edit', title: 'Edit the active account', onclick: function () { openAccountDetailsDialog(true); } });
       var rules = h('button', { id: 'account-rules-button', type: 'button', class: 'btn btn-sm', text: 'Prop rules', title: 'Edit the active account trading rules', onclick: function () { openAccountRulesDialog(); } });
+       var mt5 = h('button', { id: 'account-mt5-button', type: 'button', class: 'btn btn-sm', text: 'MT5 Sync', title: 'Connect this account to MetaTrader 5', onclick: function () { openMt5ConnectDialog(); } });
       var archive = h('button', { type: 'button', class: 'btn btn-sm', text: 'Archive', title: 'Archive this account without deleting history', onclick: function () { openArchiveAccountDialog(); } });
       var archived = h('button', { type: 'button', class: 'btn btn-sm', text: 'Archived', title: 'View and restore archived accounts', onclick: function () { openArchivedAccountsDialog(); } });
-      panel.appendChild(select); panel.appendChild(add); panel.appendChild(edit); panel.appendChild(rules); panel.appendChild(archive); panel.appendChild(archived);
+      panel.appendChild(select); panel.appendChild(add); panel.appendChild(edit); panel.appendChild(rules); panel.appendChild(mt5); panel.appendChild(archive); panel.appendChild(archived);
       var heading = topbar.querySelector('.workspace-heading');
       if (heading && heading.nextSibling) topbar.insertBefore(panel, heading.nextSibling); else topbar.insertBefore(panel, topbar.firstChild);
     }

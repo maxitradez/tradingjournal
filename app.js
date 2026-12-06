@@ -1655,6 +1655,7 @@
     var list = h('div', { class: 'rules-fields' });
     var error = h('p', { class: 'rules-error', role: 'alert', hidden: true });
     var form = h('form', { class: 'rules-form' });
+    form.hidden = true;
     var tokenPanel = h('div', { class: 'rules-disclaimer', hidden: true });
     var activeConnection = false;
 

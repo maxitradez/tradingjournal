@@ -29,7 +29,7 @@ function randomToken() {
 function integerString(value: unknown): string | null {
   if (value === null || value === undefined || value === "") return null;
   const s = String(value);
-  if (!/^\\d{1,19}$/.test(s)) return null;
+  if (!/^\d{1,19}$/.test(s)) return null;
   try {
     return BigInt(s) <= 9223372036854775807n ? s : null;
   } catch {

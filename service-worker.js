@@ -1,4 +1,4 @@
-const CACHE_NAME = "pipbook-shell-v1";
+const CACHE_NAME = "pipbook-shell-v2";
 const APP_SHELL = [
   "/",
   "/index.html",
@@ -85,4 +85,3 @@ self.addEventListener("fetch", (event) => {
     );
   }
 });
-

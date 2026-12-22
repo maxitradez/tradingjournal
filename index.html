@@ -6,6 +6,12 @@
 <title>PIPBOOK — Trading Journal</title>
 <meta name="description" content="PIPBOOK is a trading journal for recording trades, reviewing performance and organising your trading process.">
 <meta name="theme-color" content="#0E1116">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/pwa-icon.svg">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="PIPBOOK">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230B1426'/%3E%3Cpath d='M9 25V7h9a7 7 0 0 1 0 14h-4' fill='none' stroke='%2310B981' stroke-width='4' stroke-linecap='square'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -37,6 +43,7 @@
       </nav>
       <div class="site-header-actions">
         <span class="site-plan">Currently free</span>
+        <button class="site-login" id="pwa-install-public" type="button" aria-label="Install PIPBOOK app">Install app</button>
         <button class="site-login" id="public-login" type="button">Log in</button>
       </div>
     </header>
@@ -200,7 +207,7 @@
         <p class="workspace-kicker">PIPBOOK / JOURNAL WORKSPACE</p>
         <h2 id="workspace-title">Dashboard</h2>
       </div>
-      <div class="workspace-actions"><button class="btn" id="announcements-open" type="button">Updates</button><button class="btn" id="feedback-open" type="button">Send feedback</button><button class="btn btn-primary fab" id="fab" type="button">+ Log trade</button></div>
+      <div class="workspace-actions"><button class="btn" id="pwa-install-workspace" type="button">Install app</button><button class="btn" id="announcements-open" type="button">Updates</button><button class="btn" id="feedback-open" type="button">Send feedback</button><button class="btn btn-primary fab" id="fab" type="button">+ Log trade</button></div>
     </div>
     <section id="v-dashboard" hidden></section>
     <section id="v-calendar" hidden></section>
@@ -349,5 +356,67 @@
 <script src="profile.js"></script>
 <script src="feedback.js"></script>
 <script src="announcements.js"></script>
+
+<script>
+(() => {
+  let installPrompt = null;
+  const installButtons = [
+    document.getElementById("pwa-install-public"),
+    document.getElementById("pwa-install-workspace")
+  ].filter(Boolean);
+
+  const isStandalone = () =>
+    window.matchMedia("(display-mode: standalone)").matches ||
+    window.navigator.standalone === true;
+
+  const syncInstallButtons = () => {
+    installButtons.forEach((button) => {
+      button.hidden = isStandalone();
+      button.disabled = false;
+    });
+  };
+
+  window.addEventListener("beforeinstallprompt", (event) => {
+    event.preventDefault();
+    installPrompt = event;
+    syncInstallButtons();
+  });
+
+  window.addEventListener("appinstalled", () => {
+    installPrompt = null;
+    syncInstallButtons();
+  });
+
+  installButtons.forEach((button) => {
+    button.addEventListener("click", async () => {
+      if (isStandalone()) return;
+      if (installPrompt) {
+        installPrompt.prompt();
+        await installPrompt.userChoice;
+        installPrompt = null;
+        syncInstallButtons();
+        return;
+      }
+
+      const isIOS = /iphone|ipad|ipod/i.test(window.navigator.userAgent);
+      const instructions = isIOS
+        ? "To install PIPBOOK on your iPhone or iPad:\\n1. Open this page in Safari.\\n2. Tap the Share button.\\n3. Choose 'Add to Home Screen'.\\n4. Tap Add."
+        : "To install PIPBOOK, open this page in Chrome or Edge, then use the browser menu and choose 'Install app' or 'Add to Home screen'.";
+      window.alert(instructions);
+    });
+  });
+
+  syncInstallButtons();
+  window.addEventListener("pageshow", syncInstallButtons);
+
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("/service-worker.js", { scope: "/" })
+        .catch((error) => console.error("PIPBOOK service worker registration failed:", error));
+    });
+  }
+})();
+</script>
+
 </body>
 </html>

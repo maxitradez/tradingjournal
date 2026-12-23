@@ -306,6 +306,30 @@
 <script src="announcements.js"></script>
 <script>
 (() => {
+  // Reliable mobile navigation fallback: toggle the menu directly, independent of app boot order.
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("#mobile-menu-toggle");
+    if (!button) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    const nav = document.getElementById("nav");
+    if (!nav) return;
+    const opening = nav.style.display !== "grid";
+    nav.style.display = opening ? "grid" : "none";
+    document.body.classList.toggle("mobile-nav-open", opening);
+    button.setAttribute("aria-expanded", String(opening));
+    button.setAttribute("aria-label", opening ? "Close navigation menu" : "Open navigation menu");
+  }, true);
+  document.getElementById("nav")?.addEventListener("click", (event) => {
+    if (!event.target.closest("a[data-v]")) return;
+    const nav = document.getElementById("nav");
+    const button = document.getElementById("mobile-menu-toggle");
+    nav.style.display = "none";
+    document.body.classList.remove("mobile-nav-open");
+    button?.setAttribute("aria-expanded", "false");
+    button?.setAttribute("aria-label", "Open navigation menu");
+  });
+
   let installPrompt = null;
   const installButtons = [
     document.getElementById("pwa-install-public"),

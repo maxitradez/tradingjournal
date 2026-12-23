@@ -1,0 +1,240 @@
+/* PIPBOOK DASHBOARD 2.0
+   Presentation-only layer. Existing dashboard data, calculations and actions remain unchanged.
+*/
+:root {
+  --dash-ink:#f2f5fb;
+  --dash-muted:#a8b4c5;
+  --dash-line:rgba(137,159,190,.18);
+  --dash-panel:#141c29;
+  --dash-panel-raised:#192435;
+  --dash-accent:#9aabff;
+}
+html body .wrap .workspace-topbar {
+  position:relative;
+  isolation:isolate;
+  border:1px solid var(--dash-line);
+  border-radius:18px;
+  padding:17px 18px;
+  margin-bottom:20px;
+  background:
+    radial-gradient(ellipse at 92% 0%,rgba(139,160,255,.13),transparent 38%),
+    linear-gradient(120deg,#141e2d,#101722 76%);
+}
+html body .wrap .workspace-topbar::after {
+  content:"";
+  position:absolute;
+  z-index:-1;
+  width:170px;height:170px;
+  right:8%;top:-100px;
+  border:1px solid rgba(154,171,255,.12);
+  border-radius:50%;
+  box-shadow:0 0 0 22px rgba(154,171,255,.025),0 0 0 45px rgba(154,171,255,.018);
+  pointer-events:none;
+}
+html body .wrap .workspace-heading h2 {
+  font-size:clamp(27px,3vw,36px);
+  letter-spacing:-.045em;
+}
+html body .wrap .workspace-actions {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+html body .wrap .workspace-actions .btn {min-height:42px;padding:9px 13px;font-size:12px}
+html body .wrap .workspace-actions #fab {font-size:13px;padding:11px 18px}
+html body .wrap #account-workspace {
+  gap:7px!important;
+  margin:0 0 0 auto!important;
+  max-width:100%;
+}
+html body .wrap #account-workspace .account-select {
+  min-width:0;max-width:220px!important;
+  min-height:42px!important;
+  border-radius:11px!important;
+  background:#101722!important;
+  border-color:var(--dash-line)!important;
+  font-size:13px!important;
+}
+html body .wrap #account-workspace .btn {min-height:39px;padding:8px 11px;font-size:11px}
+
+/* Give the dashboard a deliberate reading order. */
+html body #v-dashboard:not([hidden]) {
+  display:grid;
+  grid-template-columns:repeat(12,minmax(0,1fr));
+  gap:16px;
+  align-items:stretch;
+}
+html body #v-dashboard > * {grid-column:1/-1;min-width:0;margin:0}
+html body #v-dashboard > .motivation-reminder {order:-2}
+html body #v-dashboard > .stats {order:-1}
+html body #v-dashboard > .dashboard-today {order:1}
+html body #v-dashboard > .account-balance-summary {order:2}
+html body #v-dashboard > .goals {order:3}
+html body #v-dashboard > .g-dash {order:4}
+
+/* Performance overview: one lead metric, then a clean supporting grid. */
+html body #v-dashboard .stats {
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:11px;
+}
+html body #v-dashboard .stats .stat {
+  min-width:0;
+  min-height:126px;
+  padding:17px 18px;
+  border:1px solid var(--dash-line);
+  border-radius:16px;
+  background:linear-gradient(145deg,#192638,#131d2b);
+  box-shadow:inset 0 1px rgba(255,255,255,.025);
+}
+html body #v-dashboard .stats .stat:first-child {
+  grid-column:span 2;
+  background:
+    radial-gradient(ellipse at 100% 0%,rgba(61,214,160,.13),transparent 48%),
+    linear-gradient(135deg,#1b2c3c,#142231);
+  border-color:rgba(61,214,160,.25);
+}
+html body #v-dashboard .stats .stat-label {
+  color:#b6c2d3;font-size:12px;font-weight:600;letter-spacing:.015em;
+}
+html body #v-dashboard .stats .stat-value {
+  margin:10px 0 5px;
+  font-size:clamp(24px,3vw,36px);
+  line-height:1.08;
+  letter-spacing:-.045em;
+  overflow-wrap:anywhere;
+}
+html body #v-dashboard .stats .stat-sub {font-size:11px;color:#98a7bb;line-height:1.45}
+
+/* Today becomes a concise daily check-in rather than a tall empty panel. */
+html body #v-dashboard .dashboard-today {
+  padding:19px 21px;
+  border-radius:16px;
+  background:linear-gradient(120deg,#172335,#141c29 70%);
+  border-color:rgba(139,160,190,.2);
+}
+html body #v-dashboard .dashboard-today-head {align-items:center;margin-bottom:15px;gap:12px}
+html body #v-dashboard .dashboard-today-head h2 {font-size:22px;letter-spacing:-.035em}
+html body #v-dashboard .dashboard-today-head .eyebrow {font-size:11px}
+html body #v-dashboard .dashboard-today-head .btn {min-height:40px}
+html body #v-dashboard .dashboard-today-metrics {gap:10px}
+html body #v-dashboard .dashboard-today-metrics>div {
+  min-width:0;padding:12px 14px;min-height:74px;
+  border:1px solid rgba(137,159,190,.12);
+  border-radius:12px;background:rgba(8,14,23,.22);
+}
+html body #v-dashboard .dashboard-today-value {font-size:25px;overflow-wrap:anywhere}
+html body #v-dashboard .dashboard-today-status {font-size:14px}
+
+/* Account summary: prevent long balances from pushing beyond the card. */
+html body #v-dashboard .account-balance-summary {
+  padding:20px 21px;
+  border-radius:16px;
+  background:linear-gradient(145deg,#172335,#131c29);
+}
+html body #v-dashboard .account-balance-summary .dashboard-today-metrics>div {
+  min-width:0;padding:12px 13px;
+  border:1px solid rgba(137,159,190,.12);
+  border-radius:12px;background:rgba(8,14,23,.2);
+}
+html body #v-dashboard .account-balance-summary .dashboard-today-value {
+  font-size:clamp(19px,2.2vw,27px);
+  overflow-wrap:anywhere;word-break:break-word;
+}
+html body #v-dashboard .account-balance-summary .hint {font-size:11px;line-height:1.5}
+
+/* Charts and supporting analysis. */
+html body #v-dashboard .g-dash {gap:14px}
+html body #v-dashboard .g-dash>.panel {
+  border-radius:16px;
+  background:linear-gradient(145deg,#172334,#131c29);
+}
+html body #v-dashboard .g-dash .panel-head {align-items:center}
+html body #v-dashboard .g-dash .panel-head h2 {font-size:21px}
+html body #v-dashboard .g-dash .a-eq {grid-column:span 7}
+html body #v-dashboard .g-dash .a-score {grid-column:span 5}
+html body #v-dashboard .g-dash .a-recent {grid-column:1/-1}
+html body #v-dashboard .g-dash .a-eq .chart {min-width:0}
+html body #v-dashboard .g-dash .recent li {gap:12px}
+html body #v-dashboard .g-dash .recent .p {white-space:nowrap}
+
+/* Tablet and phone layouts. */
+@media (max-width:760px) {
+  html body .wrap .workspace-topbar {
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    gap:12px;
+    padding:15px;
+    margin-bottom:15px;
+    border-radius:15px;
+  }
+  html body .wrap .workspace-heading h2 {font-size:29px}
+  html body .wrap #account-workspace {
+    display:flex!important;
+    width:100%;
+    margin:0!important;
+    gap:7px!important;
+    flex-wrap:wrap;
+  }
+  html body .wrap #account-workspace .account-select {
+    flex:1 1 100%;
+    width:100%;max-width:none!important;
+    font-size:14px!important;
+  }
+  html body .wrap #account-workspace .btn {flex:1 1 auto;min-width:0}
+  html body .wrap .workspace-actions {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    width:100%;gap:7px;
+  }
+  html body .wrap .workspace-actions .btn {
+    min-width:0;width:100%;min-height:40px;
+    padding:9px 8px;font-size:11px;
+  }
+  html body .wrap .workspace-actions #fab {grid-column:1/-1;min-height:46px;font-size:13px}
+  html body #v-dashboard:not([hidden]) {gap:12px}
+  html body #v-dashboard .stats {grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  html body #v-dashboard .stats .stat {
+    min-height:105px;padding:14px 13px;border-radius:14px;
+  }
+  html body #v-dashboard .stats .stat:first-child {grid-column:1/-1;min-height:118px;padding:17px}
+  html body #v-dashboard .stats .stat-value {font-size:25px;margin:8px 0 4px}
+  html body #v-dashboard .stats .stat:first-child .stat-value {font-size:36px}
+  html body #v-dashboard .stats .stat-label {font-size:11px}
+  html body #v-dashboard .stats .stat-sub {font-size:10px}
+  html body #v-dashboard .dashboard-today {padding:16px}
+  html body #v-dashboard .dashboard-today-head {align-items:flex-start;flex-wrap:wrap;margin-bottom:12px}
+  html body #v-dashboard .dashboard-today-head h2 {font-size:21px}
+  html body #v-dashboard .dashboard-today-head .btn {min-height:39px}
+  html body #v-dashboard .dashboard-today-metrics {
+    grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;
+  }
+  html body #v-dashboard .dashboard-today-metrics>div {
+    min-height:75px;padding:10px 8px;gap:6px;
+  }
+  html body #v-dashboard .dashboard-today-metrics .stat-label {font-size:10px;line-height:1.3}
+  html body #v-dashboard .dashboard-today-value {font-size:21px}
+  html body #v-dashboard .dashboard-today-status {font-size:11px;line-height:1.35}
+  html body #v-dashboard .account-balance-summary {padding:16px}
+  html body #v-dashboard .account-balance-summary .dashboard-today-metrics {
+    grid-template-columns:minmax(0,1fr);gap:7px;
+  }
+  html body #v-dashboard .account-balance-summary .dashboard-today-metrics>div {
+    min-height:0;padding:11px 12px;
+    display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:12px;
+  }
+  html body #v-dashboard .account-balance-summary .stat-label {
+    flex:1 1 48%;font-size:11px;line-height:1.35;
+  }
+  html body #v-dashboard .account-balance-summary .dashboard-today-value {
+    flex:0 1 52%;font-size:19px;text-align:right;
+  }
+  html body #v-dashboard .g-dash {grid-template-columns:minmax(0,1fr);gap:11px}
+  html body #v-dashboard .g-dash>.panel {grid-column:1/-1!important;padding:16px}
+  html body #v-dashboard .g-dash .panel-head h2 {font-size:20px}
+  html body #v-dashboard .g-dash .a-eq .chart {min-height:190px}
+  html body #v-dashboard .g-dash .recent li {padding:13px 0}
+}
+@media (max-width:390px) {
+  html body .wrap #account-workspace .btn {font-size:10px;padding:8px 7px}
+  html body #v-dashboard .dashboard-today-metrics {grid-template-columns:repeat(2,minmax(0,1fr))}
+  html body #v-dashboard .dashboard-today-metrics>div:last-child {grid-column:1/-1}
+  html body #v-dashboard .stats .stat-value {font-size:23px}
+  html body #v-dashboard .account-balance-summary .dashboard-today-value {font-size:17px}
+}

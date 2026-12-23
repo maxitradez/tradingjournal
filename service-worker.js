@@ -1,4 +1,4 @@
-const CACHE_NAME = "pipbook-shell-v5";
+const CACHE_NAME = "pipbook-shell-v6";
 const APP_SHELL = [
   "/",
   "/index.html",
@@ -19,6 +19,7 @@ const APP_SHELL = [
   "/app-redesign.css",
   "/dashboard-v2.css",
   "/pro.css",
+  "/premium-theme.css",
   "/supabase-config.js",
   "/supabase-adapter.js",
   "/app.js",
@@ -50,7 +51,6 @@ self.addEventListener("fetch", (event) => {
   const request = event.request;
   const url = new URL(request.url);
 
-  // Never cache Supabase/API requests, writes, or cross-origin resources.
   if (request.method !== "GET" || url.origin !== self.location.origin) return;
 
   if (request.mode === "navigate") {
@@ -84,6 +84,8 @@ self.addEventListener("fetch", (event) => {
           }
           return response;
         });
+        // Prefer network for JS so boot fixes deploy quickly
+        if (url.pathname.endsWith('.js')) return fresh.catch(() => cached);
         return cached || fresh;
       })
     );

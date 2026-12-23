@@ -210,6 +210,7 @@
       return;
     }
     home.hidden = true;
+    document.body.classList.remove('account-required');
     document.body.classList.add('profile-required');
     document.querySelector('.wrap').hidden = true;
     document.getElementById('fab').hidden = true;

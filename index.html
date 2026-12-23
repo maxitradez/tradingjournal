@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>PIPBOOK — Trading Journal</title>
 <meta name="description" content="PIPBOOK is a trading journal for recording trades, reviewing performance and organising your trading process.">
-<meta name="theme-color" content="#0E1116">
+<meta name="theme-color" content="#0a0c10">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/pwa-icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
@@ -29,6 +29,7 @@
 <link rel="stylesheet" href="app-redesign.css">
 <link rel="stylesheet" href="dashboard-v2.css">
 <link rel="stylesheet" href="pro.css">
+<link rel="stylesheet" href="premium-theme.css">
 </head>
 <body class="account-required">
 <section class="public-home" id="public-home">
@@ -274,83 +275,54 @@
       <details class="sec" id="sec-plan" open>
       <summary>Plan and psychology</summary>
       <div class="fields">
-        <div class="field full"><label for="f-pb">Playbook</label><select id="f-pb"></select>
-          <div class="checks" id="checks" hidden></div></div>
-        <div class="field full"><span class="lbl" id="plan-lbl">Did you follow your plan?</span>
-          <div class="seg" role="radiogroup" aria-labelledby="plan-lbl">
-            <input type="radio" name="plan" id="plan-yes" value="yes" checked><label for="plan-yes">Yes</label>
-            <input type="radio" name="plan" id="plan-no" value="no"><label for="plan-no">No</label>
-          </div></div>
-        <div class="field full"><label for="f-emotion">Emotion going in</label><select id="f-emotion"></select></div>
-        <div class="field full"><span class="lbl" id="mist-lbl">Mistakes (tick any)</span><div class="mchips" id="mchips" role="group" aria-labelledby="mist-lbl"></div></div>
-        <div class="field full"><label for="f-lesson">Lesson learned</label><textarea id="f-lesson" placeholder="What did this trade teach you?"></textarea></div>
+        <div class="field full"><label for="f-pb">Playbook</label><select id="f-pb"></select></div>
+        <div class="field full"><span class="lbl">Emotion</span><div class="chips" id="emotion-chips"></div></div>
+        <div class="field full"><span class="lbl">Mistakes</span><div class="chips" id="mistake-chips"></div></div>
+        <div class="field full"><label for="f-lesson">Lesson / note</label><textarea id="f-lesson" rows="3" placeholder="What will you do differently next time?"></textarea></div>
+        <div class="field full"><label class="chk"><input type="checkbox" id="f-followed" checked> Followed the plan</label></div>
       </div>
     </details>
     </section>
-    <section class="trade-step trade-review" data-trade-step="3" aria-label="Review trade" hidden>
-      <h3>Review your trade</h3>
-      <p class="trade-step-intro">Check the details before saving. You can go back to change anything.</p>
-      <div id="trade-review-summary" class="trade-review-summary"></div>
+    <section class="trade-step" data-trade-step="3" aria-label="Review" hidden>
+      <h3>Review</h3>
+      <p class="trade-step-intro">Confirm the details, then save.</p>
+      <div id="trade-review" class="trade-review"></div>
     </section>
-    <p class="form-msg" id="form-msg" role="alert"></p>
-    <div class="trade-wizard-actions">
-      <button class="btn" id="trade-back" type="button" hidden>Back</button>
-      <button class="btn btn-primary" id="trade-quick-save" type="button">Save quick entry</button>
-      <button class="btn btn-primary" id="trade-next" type="button">Add trade details</button>
-      <button class="btn btn-primary" id="btn-save" type="submit" hidden>Save trade</button>
-      <button class="btn" id="btn-another" type="button" hidden>Save &amp; add another</button>
+    <div class="trade-wizard-actions form-actions">
+      <button class="btn" type="button" id="trade-back" hidden>Back</button>
+      <button class="btn btn-primary" type="button" id="trade-next">Continue</button>
+      <button class="btn btn-primary" type="submit" id="trade-save" hidden>Save trade</button>
     </div>
-    <datalist id="dl-assets"></datalist>
   </form>
 </aside>
 
 <aside class="drawer" id="drawer-pb" role="dialog" aria-modal="true" aria-labelledby="dp-title" hidden>
-  <div class="drawer-head"><h2 id="dp-title">New playbook</h2><button class="xbtn" type="button" data-close aria-label="Close">&times;</button></div>
-  <form id="pb-form" novalidate autocomplete="off">
+  <div class="drawer-head"><h2 id="dp-title">Playbook</h2><button class="xbtn" type="button" data-close aria-label="Close">&times;</button></div>
+  <form id="pb-form" novalidate>
     <div class="fields">
-      <div class="field full"><label for="p-name">Name</label><input id="p-name" placeholder="Breakout retest"></div>
-      <div class="field full"><label for="p-desc">What is this setup?</label><textarea id="p-desc" placeholder="One or two lines on when you take it."></textarea></div>
-      <div class="field full"><label for="p-rules">Rules checklist (one per line)</label><textarea id="p-rules" style="min-height:150px" placeholder="Trade with the higher timeframe trend&#10;Wait for the retest&#10;Stop loss set before entry"></textarea>
-        <p class="hint">These show up as a checklist when you log a trade with this playbook. Unticked rules are tracked as rule breaks.</p></div>
+      <div class="field full"><label for="pb-name">Name</label><input id="pb-name" required maxlength="80"></div>
+      <div class="field full"><label for="pb-desc">Description</label><textarea id="pb-desc" rows="3"></textarea></div>
+      <div class="field full"><label for="pb-rules">Rules (one per line)</label><textarea id="pb-rules" rows="6" placeholder="One rule per line"></textarea></div>
     </div>
-    <p class="form-msg" id="pb-msg" role="alert"></p>
-    <div class="form-actions"><button class="btn btn-primary" id="btn-pb-save" type="submit">Save playbook</button></div>
+    <div class="form-actions"><button class="btn btn-primary" type="submit">Save playbook</button></div>
   </form>
 </aside>
 
-<section class="feedback-overlay" id="feedback-modal" hidden>
-  <div class="feedback-dialog" role="dialog" aria-modal="true" aria-labelledby="feedback-title">
-    <div class="feedback-dialog-head"><div><p class="eyebrow">HELP US IMPROVE PIPBOOK</p><h2 id="feedback-title">Send feedback</h2></div><button class="xbtn" id="feedback-close" type="button" aria-label="Close feedback form">&times;</button></div>
-    <p class="feedback-intro">Found a bug or have an idea? Tell us what happened. Your report is private to the PIPBOOK team.</p>
-    <form id="feedback-form">
-      <label for="feedback-category">What would you like to share?</label>
-      <select id="feedback-category" required><option value="bug">Report a bug</option><option value="idea">Suggest an improvement</option><option value="other">Other feedback</option></select>
-      <label for="feedback-area">Where did it happen?</label>
-      <select id="feedback-area"><option>General</option><option>Dashboard</option><option>Trade Log</option><option>Calendar</option><option>Playbooks</option><option>Analytics / Reports</option><option>Trading Setup</option><option>Profile / Account</option><option>Mobile experience</option><option>Other</option></select>
-      <label for="feedback-subject">Short title</label>
-      <input id="feedback-subject" maxlength="120" minlength="4" placeholder="e.g. Trade doesn't save after editing" required>
-      <label for="feedback-details">Tell us what happened or what you would like to see</label>
-      <textarea id="feedback-details" rows="5" minlength="10" maxlength="3000" placeholder="Include the steps you took and what you expected to happen..." required></textarea>
-      <p id="feedback-message" class="feedback-message" role="status"></p>
-      <div class="feedback-actions"><button class="btn" id="feedback-cancel" type="button">Cancel</button><button class="btn btn-primary" id="feedback-submit" type="submit">Submit feedback</button></div>
-    </form>
-  </div>
-</section>
-<div class="toasts" aria-live="polite"><div class="toast" id="toast" hidden></div></div>
-<aside class="trade-success" id="trade-success" role="dialog" aria-modal="true" aria-labelledby="trade-success-title" hidden>
-  <div class="trade-success-card">
-    <span class="success-mark" aria-hidden="true">✓</span>
-    <p class="eyebrow">JOURNAL UPDATED</p>
-    <h2 id="trade-success-title">Trade saved successfully.</h2>
-    <p>Your trade is now part of your PIPBOOK history. Add the detail later if you want to reflect on the setup and decision.</p>
-    <div class="trade-success-actions">
-      <button class="btn btn-primary" id="trade-success-view" type="button">View Trade</button>
-      <button class="btn" id="trade-success-dashboard" type="button">Return to Dashboard</button>
+<aside class="drawer" id="drawer-day" role="dialog" aria-modal="true" aria-labelledby="dd-title" hidden>
+  <div class="drawer-head"><h2 id="dd-title">Day notes</h2><button class="xbtn" type="button" data-close aria-label="Close">&times;</button></div>
+  <form id="day-form" novalidate>
+    <div class="fields">
+      <div class="field full"><label for="d-plan">Pre-market plan</label><textarea id="d-plan" rows="4"></textarea></div>
+      <div class="field full"><label for="d-review">End-of-day review</label><textarea id="d-review" rows="4"></textarea></div>
+      <div class="field full"><span class="lbl">Mood</span><div class="seg" id="mood-seg"></div></div>
     </div>
-  </div>
+    <div class="form-actions"><button class="btn btn-primary" type="submit">Save notes</button></div>
+  </form>
 </aside>
 
-<!-- Supabase client and public configuration; keep these before app.js. -->
+<div class="account-dialog" id="account-dialog" hidden></div>
+<div class="trade-success-card" id="trade-success" hidden></div>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
 <script src="supabase-adapter.js"></script>

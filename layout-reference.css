@@ -1,0 +1,258 @@
+/* PIPBOOK — layout reference pass
+   Layout-only presentation layer. Keeps the existing PIPBOOK palette, type,
+   markup, application logic and data calculations intact.
+*/
+:root {
+  --layout-gap: 14px;
+  --layout-card-radius: 18px;
+}
+html body .wrap main { min-width:0; }
+html body .wrap #v-dashboard {
+  display:flex;
+  flex-direction:column;
+  gap:var(--layout-gap);
+  min-width:0;
+}
+html body .wrap #v-dashboard > .account-balance-summary { order:1; }
+html body .wrap #v-dashboard > .stats { order:2; }
+html body .wrap #v-dashboard > .goals { order:3; }
+html body .wrap #v-dashboard > .g-dash { order:4; }
+html body .wrap #v-dashboard > .dashboard-today { order:5; }
+html body .wrap #v-dashboard > .motivation-reminder { order:6; }
+
+html body .wrap .account-balance-summary,
+html body .wrap .dashboard-today,
+html body .wrap .stats .stat,
+html body .wrap .g-dash > .panel {
+  border-radius:var(--layout-card-radius);
+  min-width:0;
+}
+html body .wrap .account-balance-summary {
+  padding:clamp(16px,2vw,24px);
+  background:linear-gradient(145deg,var(--surface-2),var(--surface));
+}
+html body .wrap .account-balance-summary .dashboard-today-metrics {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:12px;
+}
+html body .wrap .account-balance-summary .dashboard-today-metrics > div {
+  min-width:0;
+  padding:12px;
+  border:1px solid var(--line);
+  border-radius:12px;
+}
+html body .wrap .dashboard-today-value {
+  display:block;
+  overflow-wrap:anywhere;
+  font-size:clamp(19px,2.2vw,27px);
+  line-height:1.2;
+}
+html body .wrap .stats {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:var(--layout-gap);
+}
+html body .wrap .stats .stat {
+  min-width:0;
+  padding:18px;
+  background:var(--surface);
+  border:1px solid var(--line);
+}
+html body .wrap .stats .stat-value {
+  font-size:clamp(23px,2.5vw,34px);
+  line-height:1.12;
+  overflow-wrap:anywhere;
+}
+html body .wrap .stats .stat-sub {
+  overflow-wrap:anywhere;
+}
+html body .wrap .g-dash {
+  display:grid;
+  grid-template-columns:minmax(0,1.6fr) minmax(260px,1fr);
+  gap:var(--layout-gap);
+  min-width:0;
+}
+html body .wrap .g-dash > .a-eq { grid-column:1 / -1; }
+html body .wrap .g-dash > .a-score,
+html body .wrap .g-dash > .a-recent { min-width:0; }
+html body .wrap .g-dash .chart { min-width:0; }
+html body .wrap .dashboard-today {
+  padding:clamp(16px,2vw,22px);
+}
+html body .wrap .dashboard-today-head {
+  align-items:center;
+  flex-wrap:wrap;
+}
+html body .wrap .dashboard-today-metrics {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:12px;
+}
+html body .wrap .dashboard-today-metrics > div {
+  min-width:0;
+}
+html body .wrap .workspace-topbar {
+  align-items:center;
+  gap:16px;
+}
+html body .wrap .workspace-actions {
+  flex-wrap:wrap;
+  justify-content:flex-end;
+}
+html body .wrap .panel,
+html body .wrap .stat { min-width:0; }
+
+/* Tablet */
+@media (max-width:900px) {
+  html body .wrap .stats { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  html body .wrap .g-dash { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+}
+
+/* Phone layout inspired by the supplied reference, using PIPBOOK's own colours. */
+@media (max-width:640px) {
+  html { scroll-padding-bottom:calc(76px + env(safe-area-inset-bottom)); }
+  html body {
+    padding:12px 12px calc(86px + env(safe-area-inset-bottom));
+    overflow-x:hidden;
+  }
+  html body .wrap { width:100%; max-width:100%; }
+  html body .wrap .masthead {
+    padding:8px 2px 12px;
+    min-height:58px;
+    border-bottom:1px solid var(--line);
+  }
+  html body .wrap .workspace-topbar {
+    display:flex;
+    flex-direction:column;
+    align-items:stretch;
+    gap:10px;
+    padding:12px 0 14px;
+    margin-bottom:12px;
+    border-bottom:1px solid var(--line);
+  }
+  html body .wrap .workspace-heading h2 { font-size:clamp(24px,6vw,30px); }
+  html body .wrap .workspace-actions {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:8px;
+  }
+  html body .wrap .workspace-actions .btn {
+    width:100%;
+    min-width:0;
+    min-height:42px;
+    padding:9px 10px;
+    font-size:12px;
+  }
+  html body .wrap .workspace-actions #fab { grid-column:1 / -1; }
+  html body .wrap #v-dashboard { gap:11px; }
+  html body .wrap .account-balance-summary { padding:15px; }
+  html body .wrap .account-balance-summary .panel-head {
+    align-items:flex-start;
+    margin-bottom:12px;
+  }
+  html body .wrap .account-balance-summary .dashboard-today-metrics {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:8px;
+  }
+  html body .wrap .account-balance-summary .dashboard-today-metrics > div {
+    padding:10px;
+  }
+  html body .wrap .account-balance-summary .dashboard-today-metrics > div:last-child {
+    grid-column:1 / -1;
+  }
+  html body .wrap .stats {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:9px;
+  }
+  html body .wrap .stats .stat {
+    padding:13px 12px;
+    border-radius:15px;
+  }
+  html body .wrap .stats .stat-label { font-size:12px; }
+  html body .wrap .stats .stat-value {
+    font-size:clamp(21px,6vw,29px);
+    line-height:1.12;
+  }
+  html body .wrap .stats .stat-sub { font-size:11px; line-height:1.35; }
+  html body .wrap .g-dash {
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    gap:10px;
+  }
+  html body .wrap .g-dash > .a-eq,
+  html body .wrap .g-dash > .a-score,
+  html body .wrap .g-dash > .a-recent { grid-column:1; }
+  html body .wrap .g-dash > .panel { padding:15px 13px; }
+  html body .wrap .chart { width:100%; max-width:100%; overflow:hidden; }
+  html body .wrap .chart svg { max-width:100%; height:auto; }
+  html body .wrap .dashboard-today { padding:15px 13px; }
+  html body .wrap .dashboard-today-head { align-items:flex-start; }
+  html body .wrap .dashboard-today-metrics {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:10px;
+  }
+  html body .wrap .dashboard-today-metrics > div:last-child { grid-column:1 / -1; }
+  html body .wrap .foot { margin:12px 2px 0; font-size:11px; }
+
+  /* Compact five-destination dock; the Menu button reveals the full section list. */
+  html body .wrap .nav {
+    position:fixed;
+    z-index:130;
+    top:auto;
+    right:8px;
+    bottom:calc(7px + env(safe-area-inset-bottom));
+    left:8px;
+    width:auto;
+    max-height:none;
+    display:grid;
+    grid-template-columns:repeat(5,minmax(0,1fr));
+    gap:2px;
+    padding:8px 5px;
+    border:1px solid var(--line-strong);
+    border-radius:17px;
+    background:var(--surface);
+    box-shadow:0 12px 35px rgba(0,0,0,.32);
+    overflow:visible;
+  }
+  html body .wrap .nav a {
+    display:flex;
+    min-width:0;
+    min-height:44px;
+    align-items:center;
+    justify-content:center;
+    padding:7px 2px;
+    border-radius:10px;
+    font-size:10px;
+    line-height:1.15;
+    text-align:center;
+    white-space:normal;
+  }
+  html body .wrap .nav a:nth-child(4),
+  html body .wrap .nav a:nth-child(6),
+  html body .wrap .nav a:nth-child(7) { display:none; }
+  html body .wrap .nav a[aria-current="page"],
+  html body .wrap .nav a.active { background:var(--surface-2); color:var(--accent-hot); }
+  html body .wrap .mobile-menu-toggle { position:relative; z-index:131; }
+
+  html body.mobile-nav-open .wrap .nav {
+    top:auto;
+    bottom:calc(65px + env(safe-area-inset-bottom));
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    max-height:min(65vh,420px);
+    overflow:auto;
+    padding:12px;
+  }
+  html body.mobile-nav-open .wrap .nav a {
+    display:flex;
+    min-height:44px;
+    justify-content:flex-start;
+    padding:10px 12px;
+    font-size:13px;
+  }
+}
+
+/* Wider screens: keep the full navigation and use a balanced dashboard grid. */
+@media (min-width:641px) {
+  html body .wrap .nav { position:relative; }
+}

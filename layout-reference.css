@@ -8,17 +8,20 @@
 }
 html body .wrap main { min-width:0; }
 html body .wrap #v-dashboard {
-  display:flex;
-  flex-direction:column;
+  display:grid;
+  grid-template-columns:repeat(12,minmax(0,1fr));
   gap:var(--layout-gap);
   min-width:0;
 }
-html body .wrap #v-dashboard > .account-balance-summary { order:1; }
-html body .wrap #v-dashboard > .stats { order:2; }
-html body .wrap #v-dashboard > .goals { order:3; }
-html body .wrap #v-dashboard > .g-dash { order:4; }
-html body .wrap #v-dashboard > .dashboard-today { order:5; }
-html body .wrap #v-dashboard > .motivation-reminder { order:6; }
+html body .wrap #v-dashboard > .g-dash { display:contents; }
+html body .wrap #v-dashboard > .account-balance-summary { grid-column:1 / -1; order:1; }
+html body .wrap #v-dashboard > .stats { grid-column:1 / -1; order:3; }
+html body .wrap #v-dashboard > .goals { grid-column:1 / -1; order:6; }
+html body .wrap #v-dashboard > .dashboard-today { grid-column:1 / -1; order:7; }
+html body .wrap #v-dashboard > .motivation-reminder { grid-column:1 / -1; order:8; }
+html body .wrap #v-dashboard > .a-eq { grid-column:1 / -1; order:2; }
+html body .wrap #v-dashboard > .a-score { grid-column:span 6; order:4; }
+html body .wrap #v-dashboard > .a-recent { grid-column:span 6; order:5; }
 
 html body .wrap .account-balance-summary,
 html body .wrap .dashboard-today,
@@ -67,12 +70,7 @@ html body .wrap .stats .stat-value {
 html body .wrap .stats .stat-sub {
   overflow-wrap:anywhere;
 }
-html body .wrap .g-dash {
-  display:grid;
-  grid-template-columns:minmax(0,1.6fr) minmax(260px,1fr);
-  gap:var(--layout-gap);
-  min-width:0;
-}
+html body .wrap .g-dash { display:contents; }
 html body .wrap .g-dash > .a-eq { grid-column:1 / -1; }
 html body .wrap .g-dash > .a-score,
 html body .wrap .g-dash > .a-recent { min-width:0; }
@@ -175,14 +173,15 @@ html body .wrap .stat { min-width:0; }
     line-height:1.12;
   }
   html body .wrap .stats .stat-sub { font-size:11px; line-height:1.35; }
-  html body .wrap .g-dash {
-    display:grid;
-    grid-template-columns:minmax(0,1fr);
-    gap:10px;
-  }
-  html body .wrap .g-dash > .a-eq,
-  html body .wrap .g-dash > .a-score,
-  html body .wrap .g-dash > .a-recent { grid-column:1; }
+  html body .wrap #v-dashboard { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+  html body .wrap #v-dashboard > .account-balance-summary,
+  html body .wrap #v-dashboard > .stats,
+  html body .wrap #v-dashboard > .goals,
+  html body .wrap #v-dashboard > .dashboard-today,
+  html body .wrap #v-dashboard > .motivation-reminder,
+  html body .wrap #v-dashboard > .a-eq { grid-column:1 / -1; }
+  html body .wrap #v-dashboard > .a-score,
+  html body .wrap #v-dashboard > .a-recent { grid-column:1 / -1; }
   html body .wrap .g-dash > .panel { padding:15px 13px; }
   html body .wrap .chart { width:100%; max-width:100%; overflow:hidden; }
   html body .wrap .chart svg { max-width:100%; height:auto; }

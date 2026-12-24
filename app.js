@@ -2000,9 +2000,20 @@
       Array.prototype.forEach.call(document.querySelectorAll('.hero-empty .row-btns'), function (el) { el.hidden = true; });
     }
   }
+  function updateAppGreeting() {
+    var now = new Date();
+    var hour = now.getHours();
+    var greeting = hour < 12 ? 'Good morning, Trader' : hour < 17 ? 'Good afternoon, Trader' : 'Good evening, Trader';
+    var dateEl = $('app-current-date');
+    var greetingEl = $('app-greeting-title');
+    if (dateEl) dateEl.textContent = now.toLocaleDateString(undefined, { day: '2-digit', month: 'short', year: 'numeric' });
+    if (greetingEl) greetingEl.textContent = greeting;
+  }
+
   function setView(name) {
     if (VIEWS.indexOf(name) < 0) name = 'dashboard';
     state.view = name;
+    updateAppGreeting();
     $('fab').hidden = !!state.readOnlyCloud || state.dataState === 'cloud-loading';
     var pageTitles = { dashboard: 'Dashboard', trades: 'Trade Log', calendar: 'Calendar', playbooks: 'Playbooks', reports: 'Reports', insights: 'Analytics', settings: 'Trading Setup', profile: 'Profile' };
     var pageTitle = $('workspace-title');
@@ -2022,6 +2033,7 @@
   }
 
   /* ---------- boot ---------- */
+  updateAppGreeting();
   $('f-date').value = todayStr();
   fillSelects();
   var tradeStep = 0;

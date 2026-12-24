@@ -255,3 +255,175 @@ html body .wrap .stat { min-width:0; }
 @media (min-width:641px) {
   html body .wrap .nav { position:relative; }
 }
+
+
+/* PIPBOOK app-shell header: preserve existing palette and brand tokens. */
+html body .wrap .pipbook-app-header {
+  display:flex;
+  flex-direction:column;
+  gap:0;
+  padding:12px 0 18px;
+  margin-bottom:12px;
+  border-bottom:1px solid var(--line);
+}
+html body .wrap .app-header-top {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  min-height:52px;
+}
+html body .wrap .app-brand {
+  display:inline-flex;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:3px;
+  color:inherit;
+  text-decoration:none;
+}
+html body .wrap .app-brand h1 {
+  margin:0;
+  line-height:1;
+  letter-spacing:-.045em;
+}
+html body .wrap .app-brand .tagline {
+  margin:4px 0 0;
+  font-size:9px;
+  line-height:1.2;
+  letter-spacing:.25em;
+  text-transform:uppercase;
+  opacity:.72;
+}
+html body .wrap .app-header-actions {
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+html body .wrap .icon-action,
+html body .wrap .profile-avatar {
+  width:44px;
+  height:44px;
+  flex:0 0 44px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  border:1px solid var(--line-strong);
+  border-radius:50%;
+  background:var(--surface);
+  color:var(--text);
+  text-decoration:none;
+  position:relative;
+}
+html body .wrap .icon-action svg {
+  width:21px;
+  height:21px;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:1.7;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+html body .wrap .updates-indicator {
+  position:absolute;
+  width:8px;
+  height:8px;
+  right:5px;
+  top:5px;
+  border-radius:50%;
+  background:var(--accent);
+  box-shadow:0 0 0 2px var(--surface);
+}
+html body .wrap .profile-avatar {
+  font-weight:700;
+  font-size:14px;
+  letter-spacing:-.02em;
+}
+html body .wrap .app-greeting {
+  padding:16px 0 4px;
+}
+html body .wrap .app-current-date {
+  margin:0 0 7px;
+  color:var(--muted);
+  font-size:13px;
+  letter-spacing:.02em;
+}
+html body .wrap .app-greeting-title {
+  margin:0;
+  font-size:clamp(27px,4vw,38px);
+  line-height:1.12;
+  letter-spacing:-.04em;
+}
+html body .wrap .app-greeting-subtitle {
+  margin:7px 0 0;
+  color:var(--muted);
+  font-size:15px;
+}
+html body .wrap .app-header-status {
+  display:none;
+}
+html body .wrap .workspace-topbar {
+  align-items:center;
+  margin:10px 0 14px;
+}
+html body .wrap .workspace-heading .workspace-kicker { display:none; }
+html body .wrap .workspace-heading h2 {
+  margin:0;
+  font-size:clamp(20px,2.5vw,25px);
+}
+html body .wrap .workspace-actions { align-items:center; }
+html body .wrap .workspace-actions #announcements-open { display:none !important; }
+html body .wrap .mobile-menu-toggle {
+  position:absolute;
+  right:0;
+  top:58px;
+  width:1px;
+  height:1px;
+  min-width:1px;
+  min-height:1px;
+  padding:0;
+  overflow:hidden;
+  opacity:0;
+}
+@media (max-width:640px) {
+  html body .wrap .pipbook-app-header {
+    padding:7px 2px 14px;
+    margin-bottom:10px;
+  }
+  html body .wrap .app-header-top { min-height:48px; }
+  html body .wrap .app-brand h1 { font-size:25px; }
+  html body .wrap .app-header-actions { gap:10px; }
+  html body .wrap .icon-action,
+  html body .wrap .profile-avatar {
+    width:40px;
+    height:40px;
+    flex-basis:40px;
+  }
+  html body .wrap .app-greeting { padding:16px 0 5px; }
+  html body .wrap .app-current-date { font-size:12px; margin-bottom:6px; }
+  html body .wrap .app-greeting-title { font-size:clamp(26px,7vw,33px); }
+  html body .wrap .app-greeting-subtitle { font-size:14px; margin-top:6px; }
+  html body .wrap .workspace-topbar {
+    display:flex;
+    flex-direction:row;
+    align-items:center;
+    justify-content:space-between;
+    gap:8px;
+    padding:8px 0 12px;
+    margin:0;
+    border:0;
+  }
+  html body .wrap .workspace-heading h2 { font-size:21px; }
+  html body .wrap .workspace-actions {
+    display:flex;
+    justify-content:flex-end;
+    gap:7px;
+  }
+  html body .wrap .workspace-actions .btn:not(#fab) { display:none; }
+  html body .wrap .workspace-actions #fab {
+    width:auto;
+    min-height:40px;
+    padding:9px 13px;
+    font-size:12px;
+    white-space:nowrap;
+  }
+}

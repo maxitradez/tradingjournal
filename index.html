@@ -181,13 +181,27 @@
 </section>
 <div id="profile-onboarding" class="profile-onboarding" hidden></div>
 <div class="wrap">
-  <header class="masthead">
-    <div class="brand">
-      <h1>PIPBOOK</h1>
-      <p class="tagline"><span>Every trade</span><span>Every lesson</span><span>Every step forward</span></p>
+  <header class="masthead pipbook-app-header">
+    <div class="app-header-top">
+      <a class="brand app-brand" href="#dashboard" aria-label="PIPBOOK Dashboard">
+        <h1>PIPBOOK</h1>
+        <p class="tagline">TRADE JOURNAL</p>
+      </a>
+      <div class="app-header-actions">
+        <button class="icon-action updates-action" id="announcements-open" type="button" aria-label="Open updates" title="Updates">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>
+          <span class="updates-indicator" aria-hidden="true"></span>
+        </button>
+        <a class="profile-avatar" href="#profile" data-v="profile" aria-label="Open profile">PB</a>
+      </div>
     </div>
+    <div class="app-greeting">
+      <p class="app-current-date" id="app-current-date"></p>
+      <h2 class="app-greeting-title" id="app-greeting-title">Good morning, Trader</h2>
+      <p class="app-greeting-subtitle">Here's how your account is performing.</p>
+    </div>
+    <div class="app-header-status" id="sync" data-state="loading" role="status"><i></i><span id="sync-text">Connecting</span></div>
     <button class="mobile-menu-toggle" id="mobile-menu-toggle" type="button" aria-expanded="false" aria-controls="nav" aria-label="Open navigation menu"><span></span><span></span><span></span><b>Menu</b></button>
-    <span class="chip" id="sync" data-state="loading" role="status"><i></i><span id="sync-text">Connecting</span></span>
   </header>
   <nav class="nav" id="nav" aria-label="Sections">
     <a href="#dashboard" data-v="dashboard">Dashboard</a>
@@ -206,10 +220,10 @@
   <main>
     <div class="workspace-topbar">
       <div class="workspace-heading">
-        <p class="workspace-kicker">PIPBOOK / JOURNAL WORKSPACE</p>
+        <p class="workspace-kicker">ACCOUNT OVERVIEW</p>
         <h2 id="workspace-title">Dashboard</h2>
       </div>
-      <div class="workspace-actions"><button class="btn" id="pwa-install-workspace" type="button">Install app</button><button class="btn" id="announcements-open" type="button">Updates</button><button class="btn" id="feedback-open" type="button">Send feedback</button><button class="btn btn-primary fab" id="fab" type="button">+ Log trade</button></div>
+      <div class="workspace-actions"><button class="btn" id="pwa-install-workspace" type="button">Install app</button><button class="btn" id="feedback-open" type="button">Send feedback</button><button class="btn btn-primary fab" id="fab" type="button">+ Log trade</button></div>
     </div>
     <section id="v-dashboard" hidden></section>
     <section id="v-calendar" hidden></section>

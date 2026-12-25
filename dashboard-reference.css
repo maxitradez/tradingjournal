@@ -251,3 +251,91 @@ html body .wrap .header-menu-toggle b{font-size:8px;line-height:1;font-weight:70
  html body.mobile-nav-open .wrap .nav .nav-more-toggle{display:none!important}
 }
 @media(min-width:641px){html body .wrap .header-menu-toggle{display:none!important}}
+
+/* Premium mobile polish: keep account actions inside the viewport and menu easy to reach. */
+html body .wrap .workspace-topbar{display:flex!important;align-items:center!important;flex-wrap:wrap!important;gap:10px!important;min-width:0!important;overflow:visible!important}
+html body .wrap #account-workspace{
+  display:flex!important;align-items:center!important;flex-wrap:nowrap!important;gap:8px!important;
+  width:100%!important;max-width:100%!important;margin:0!important;padding:0!important;
+  position:relative!important;overflow:visible!important;min-width:0!important
+}
+html body .wrap #account-workspace .account-select{
+  flex:1 1 0!important;width:1%!important;min-width:0!important;max-width:none!important
+}
+html body .wrap #account-workspace .account-tools{
+  position:relative!important;display:block!important;flex:0 0 46px!important;width:46px!important;
+  margin:0!important;align-self:center!important;z-index:500!important
+}
+html body .wrap #account-workspace .account-tools>summary{
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  width:44px!important;height:44px!important;min-width:44px!important;list-style:none!important;
+  border:1px solid var(--line-strong)!important;border-radius:14px!important;
+  background:linear-gradient(145deg,#172821,#101b17)!important;color:var(--fg)!important;
+  box-shadow:0 4px 14px #0004!important;font-size:23px!important;line-height:1!important;
+  cursor:pointer!important;transition:background .18s,border-color .18s,transform .18s
+}
+html body .wrap #account-workspace .account-tools>summary:active{transform:scale(.96)}
+html body .wrap #account-workspace .account-tools>summary::-webkit-details-marker{display:none!important}
+html body .wrap #account-workspace .account-tools-menu{
+  position:absolute!important;top:calc(100% + 9px)!important;right:0!important;left:auto!important;
+  z-index:9999!important;width:min(248px,calc(100vw - 44px))!important;min-width:0!important;
+  display:none!important;grid-template-columns:1fr!important;gap:6px!important;
+  padding:9px!important;border:1px solid rgba(94,133,116,.38)!important;border-radius:16px!important;
+  background:rgba(13,25,21,.985)!important;backdrop-filter:blur(18px)!important;
+  box-shadow:0 18px 42px #000b!important
+}
+html body .wrap #account-workspace .account-tools[open] .account-tools-menu{display:grid!important}
+html body .wrap #account-workspace .account-tools-menu .btn{
+  display:flex!important;align-items:center!important;justify-content:flex-start!important;
+  width:100%!important;min-height:44px!important;padding:10px 13px!important;
+  border:1px solid rgba(255,255,255,.055)!important;border-radius:10px!important;
+  background:rgba(255,255,255,.035)!important;color:var(--fg)!important;
+  text-align:left!important;font-size:13px!important
+}
+html body .wrap #account-workspace .account-tools-menu .btn:active{background:rgba(46,230,168,.12)!important}
+html body .wrap .header-menu-toggle{
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  flex-direction:column!important;gap:3px!important;width:42px!important;height:42px!important;
+  flex:0 0 42px!important;border:1px solid rgba(46,230,168,.28)!important;
+  border-radius:14px!important;background:linear-gradient(145deg,rgba(46,230,168,.16),rgba(46,230,168,.05))!important;
+  color:var(--accent)!important;box-shadow:0 5px 16px rgba(0,0,0,.2)!important
+}
+html body .wrap .header-menu-toggle span{width:17px!important;height:2px!important;border-radius:3px!important;background:currentColor!important}
+html body .wrap .header-menu-toggle b{font-size:8px!important;letter-spacing:.04em!important}
+@media(max-width:640px){
+ html body .wrap .workspace-topbar{margin-bottom:8px!important}
+ html body .wrap #account-workspace .account-select{font-size:13px!important;padding:10px 11px!important}
+ html body .wrap #account-workspace .account-tools-menu{top:calc(100% + 8px)!important;right:0!important;left:auto!important}
+ html body .wrap .app-header-top{padding:0!important}
+ html body .wrap .app-greeting{padding-top:12px!important;padding-bottom:13px!important}
+ html body .wrap .app-greeting-title{font-size:clamp(25px,6vw,32px)!important;letter-spacing:-.035em!important}
+ html body .wrap .nav{display:none!important}
+ html body.mobile-nav-open .wrap .nav{
+   display:grid!important;position:fixed!important;z-index:1200!important;
+   left:12px!important;right:12px!important;top:auto!important;
+   bottom:calc(84px + env(safe-area-inset-bottom))!important;
+   width:auto!important;max-width:480px!important;margin:0 auto!important;
+   grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:7px!important;
+   padding:12px!important;border:1px solid rgba(46,230,168,.28)!important;
+   border-radius:20px!important;background:rgba(10,18,16,.985)!important;
+   backdrop-filter:blur(20px)!important;box-shadow:0 20px 55px #000c!important;
+   overflow:visible!important;max-height:min(65dvh,520px)!important;overflow-y:auto!important
+ }
+ html body.mobile-nav-open .wrap .nav>a{
+   display:flex!important;align-items:center!important;justify-content:center!important;
+   flex-direction:column!important;min-width:0!important;min-height:66px!important;
+   padding:9px 5px!important;border:1px solid rgba(255,255,255,.055)!important;
+   border-radius:13px!important;background:rgba(255,255,255,.025)!important;
+   color:var(--muted)!important;font-size:11px!important;white-space:normal!important
+ }
+ html body.mobile-nav-open .wrap .nav>a:before{content:none!important}
+ html body.mobile-nav-open .wrap .nav>a.active,
+ html body.mobile-nav-open .wrap .nav>a[aria-current="page"]{
+   color:var(--accent)!important;border-color:rgba(46,230,168,.28)!important;
+   background:rgba(46,230,168,.09)!important
+ }
+ html body.mobile-nav-open .wrap .nav .nav-more-toggle{display:none!important}
+}
+@media(min-width:641px){
+ html body .wrap #account-workspace .account-tools-menu{right:0!important;left:auto!important}
+}

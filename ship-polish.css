@@ -1,3 +1,155 @@
+/* Visual polish only. Loaded last. Does not change markup, data, or behavior. */
+
+html body .wrap .dashboard-hero-card,
+html body .wrap .metric-card,
+html body .wrap .reference-today,
+html body .wrap .drawdown-wide-card {
+  background:
+    radial-gradient(120% 80% at 100% 0%, rgba(46, 230, 168, 0.06), transparent 42%),
+    linear-gradient(180deg, #15241f 0%, #0e1916 100%) !important;
+  border: 1px solid rgba(140, 176, 160, 0.16) !important;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 18px 40px rgba(0, 0, 0, 0.22) !important;
+}
+
+html body .wrap .dashboard-hero-card {
+  border-color: rgba(46, 230, 168, 0.22) !important;
+}
+
+html body .wrap .hero-net-value,
+html body .wrap .metric-value,
+html body .wrap .hero-account-balance strong {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.04em;
+}
+
+html body .wrap .metric-card-heading,
+html body .wrap .hero-net-meta,
+html body .wrap .equity-heading p {
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+
+html body .wrap .account-growth-chart {
+  border-radius: 14px;
+}
+
+html body .wrap #account-workspace .account-select {
+  border-radius: 14px !important;
+  background: rgba(16, 28, 24, 0.9) !important;
+}
+
+/* Kill the extra "Journal" / "Stats" labels that wrap under the real names. */
+html body .wrap #nav > a::after {
+  content: none !important;
+}
+
+@media (max-width: 860px) {
+  html body .wrap .app-greeting {
+    padding-top: 8px !important;
+    padding-bottom: 8px !important;
+  }
+  html body .wrap .app-greeting-title {
+    font-size: clamp(22px, 5.6vw, 28px) !important;
+    letter-spacing: -0.045em !important;
+  }
+  html body .wrap .app-greeting-subtitle {
+    font-size: 13px !important;
+    margin-top: 4px !important;
+  }
+  html body .wrap .app-current-date {
+    font-size: 12px !important;
+    letter-spacing: 0.08em !important;
+    text-transform: uppercase !important;
+  }
+
+  html body .wrap .header-menu-toggle {
+    border-radius: 12px !important;
+  }
+
+  html body.mobile-nav-open::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 1190;
+    background: rgba(4, 8, 7, 0.62);
+    backdrop-filter: blur(6px);
+  }
+
+  html body.mobile-nav-open .wrap > #nav,
+  html body.mobile-nav-open .wrap > .nav {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    grid-auto-flow: row !important;
+    align-content: start !important;
+    position: fixed !important;
+    inset: auto 12px calc(14px + env(safe-area-inset-bottom)) 12px !important;
+    top: auto !important;
+    left: 12px !important;
+    right: 12px !important;
+    bottom: calc(14px + env(safe-area-inset-bottom)) !important;
+    width: auto !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: min(70dvh, 520px) !important;
+    margin: 0 auto !important;
+    padding: 10px !important;
+    gap: 8px !important;
+    overflow: auto !important;
+    border: 1px solid rgba(46, 230, 168, 0.22) !important;
+    border-radius: 20px !important;
+    background: rgba(12, 20, 18, 0.98) !important;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55) !important;
+    z-index: 1300 !important;
+  }
+
+  html body.mobile-nav-open .wrap > #nav > a,
+  html body.mobile-nav-open .wrap > .nav > a {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    grid-column: auto !important;
+    width: auto !important;
+    min-width: 0 !important;
+    min-height: 48px !important;
+    padding: 10px 12px !important;
+    border: 1px solid rgba(255, 255, 255, 0.06) !important;
+    border-radius: 12px !important;
+    background: rgba(255, 255, 255, 0.03) !important;
+    color: #d7e4de !important;
+    font-size: 13px !important;
+    font-weight: 650 !important;
+    line-height: 1.2 !important;
+    letter-spacing: 0 !important;
+    text-transform: none !important;
+    text-align: left !important;
+    white-space: nowrap !important;
+  }
+
+  html body.mobile-nav-open .wrap > #nav > a::before,
+  html body.mobile-nav-open .wrap > .nav > a::before,
+  html body.mobile-nav-open .wrap > #nav > a::after,
+  html body.mobile-nav-open .wrap > .nav > a::after {
+    content: none !important;
+    display: none !important;
+  }
+
+  html body.mobile-nav-open .wrap > #nav > a[aria-current="page"],
+  html body.mobile-nav-open .wrap > #nav > a.active,
+  html body.mobile-nav-open .wrap > .nav > a[aria-current="page"],
+  html body.mobile-nav-open .wrap > .nav > a.active {
+    color: #2ee6a8 !important;
+    border-color: rgba(46, 230, 168, 0.4) !important;
+    background: rgba(46, 230, 168, 0.1) !important;
+  }
+
+  html body.mobile-nav-open .wrap > #nav .nav-more-toggle,
+  html body.mobile-nav-open .wrap > .nav .nav-more-toggle {
+    display: none !important;
+  }
+}
+
 html body .wrap .app-greeting-title {
   font-size: clamp(22px, 3vw, 28px) !important;
   font-weight: 700 !important;

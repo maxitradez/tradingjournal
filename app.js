@@ -2087,12 +2087,8 @@
   }
   function updateAppGreeting() {
     var now = new Date();
-    var hour = now.getHours();
-    var greeting = hour < 12 ? 'Good morning, Trader' : hour < 17 ? 'Good afternoon, Trader' : 'Good evening, Trader';
     var dateEl = $('app-current-date');
-    var greetingEl = $('app-greeting-title');
     if (dateEl) dateEl.textContent = now.toLocaleDateString(undefined, { day: '2-digit', month: 'short', year: 'numeric' });
-    if (greetingEl) greetingEl.textContent = greeting;
   }
 
   function setView(name) {
@@ -2103,6 +2099,8 @@
     var pageTitles = { dashboard: 'Dashboard', trades: 'Trade Log', calendar: 'Calendar', playbooks: 'Playbooks', reports: 'Reports', insights: 'Analytics', settings: 'Trading Setup', profile: 'Profile' };
     var pageTitle = $('workspace-title');
     if (pageTitle) pageTitle.textContent = pageTitles[name] || 'Dashboard';
+    var greetingEl = $('app-greeting-title');
+    if (greetingEl) greetingEl.textContent = pageTitles[name] || 'Dashboard';
     VIEWS.forEach(function (v) { var el = $('v-' + v); el.hidden = v !== name; if (v !== name) el.textContent = ''; });
     Array.prototype.forEach.call($('nav').querySelectorAll('a'), function (a) { if (a.getAttribute('data-v') === name) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     setMobileMenu(false);

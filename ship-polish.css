@@ -158,3 +158,51 @@ html body .wrap .app-greeting-title {
 html body .wrap .app-greeting-subtitle {
   display: none !important;
 }
+
+/* P&L is the only large number. Balance and the since-start pill stay readable, not competing. */
+html body .wrap .hero-net-value {
+  font-size: clamp(40px, 8vw, 64px) !important;
+  line-height: 0.95 !important;
+}
+html body .wrap .hero-account-balance {
+  opacity: 0.85;
+}
+html body .wrap .hero-account-balance span {
+  font-size: 11px !important;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+html body .wrap .hero-account-balance strong {
+  font-size: clamp(16px, 3.2vw, 22px) !important;
+  font-weight: 650 !important;
+  color: #c5d4cd !important;
+}
+html body .wrap .since-pill {
+  background: transparent !important;
+  border: 1px solid rgba(46, 230, 168, 0.28);
+  padding: 2px 7px !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+}
+
+/* Win rate and profit factor lead the grid. The rest step down. */
+html body .wrap .reference-stats-grid .metric-card:nth-child(2) .metric-value,
+html body .wrap .reference-stats-grid .metric-card:nth-child(3) .metric-value {
+  font-size: clamp(30px, 6vw, 40px) !important;
+}
+html body .wrap .reference-stats-grid .metric-card:nth-child(2),
+html body .wrap .reference-stats-grid .metric-card:nth-child(3) {
+  border-color: rgba(46, 230, 168, 0.28) !important;
+}
+html body .wrap .reference-stats-grid .metric-card:nth-child(1),
+html body .wrap .reference-stats-grid .metric-card:nth-child(6) {
+  min-height: 96px !important;
+}
+html body .wrap .reference-stats-grid .metric-card:nth-child(1) .metric-value,
+html body .wrap .reference-stats-grid .metric-card:nth-child(6) .metric-value {
+  font-size: clamp(20px, 4vw, 26px) !important;
+}
+html body .wrap .reference-stats-grid .metric-card:nth-child(6) .metric-spark {
+  height: 18px !important;
+  opacity: 0.55 !important;
+}

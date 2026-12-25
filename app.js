@@ -2081,7 +2081,12 @@
     Array.prototype.forEach.call($('nav').querySelectorAll('a'), function (a) { if (a.getAttribute('data-v') === name) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     document.body.classList.remove('mobile-nav-open');
     var menuButton = $('mobile-menu-toggle');
-    if (menuButton) menuButton.setAttribute('aria-expanded', 'false');
+    if (menuButton) {
+      menuButton.setAttribute('aria-expanded', 'false');
+      menuButton.setAttribute('aria-label', 'Open more sections');
+      var menuLabel = menuButton.querySelector('b');
+      if (menuLabel) menuLabel.textContent = 'More';
+    }
     renderView();
   }
 

@@ -247,6 +247,10 @@ html body .wrap .header-menu-toggle b{font-size:8px;line-height:1;font-weight:70
  html body .wrap .nav{display:none!important}
  html body.mobile-nav-open .wrap .nav{display:grid!important;position:fixed!important;z-index:400!important;left:12px!important;right:12px!important;bottom:calc(78px + env(safe-area-inset-bottom))!important;top:auto!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:7px!important;padding:12px!important;border:1px solid var(--line-strong)!important;border-radius:17px!important;background:rgba(10,18,16,.98)!important;box-shadow:0 18px 48px #000b!important}
  html body.mobile-nav-open .wrap .nav>a{display:flex!important;min-height:48px!important;align-items:center!important;justify-content:center!important;border-radius:11px!important;font-size:12px!important;white-space:normal!important}
+ html body.mobile-nav-open .wrap .nav>a[data-v="playbooks"],
+ html body.mobile-nav-open .wrap .nav>a[data-v="reports"],
+ html body.mobile-nav-open .wrap .nav>a[data-v="settings"],
+ html body.mobile-nav-open .wrap .nav>a[data-v="profile"]{display:flex!important}
  html body.mobile-nav-open .wrap .nav>a:before{content:none!important}
  html body.mobile-nav-open .wrap .nav .nav-more-toggle{display:none!important}
 }

@@ -2244,6 +2244,14 @@
     var open = !document.body.classList.contains('mobile-nav-open');
     setMobileMenu(open);
   });
+  document.addEventListener('click', function (event) {
+    if (!document.body.classList.contains('mobile-nav-open')) return;
+    if (event.target.closest('#nav') || event.target.closest('#header-menu-toggle')) return;
+    setMobileMenu(false);
+  });
+  document.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape' && document.body.classList.contains('mobile-nav-open')) setMobileMenu(false);
+  });
   $('nav').addEventListener('click', function (event) {
     if (event.target.closest('a[data-v]')) setMobileMenu(false);
   });

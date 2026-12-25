@@ -831,7 +831,8 @@
   }
   function miniSpark(values, kind) {
     var w = 180, hgt = 28, pad = 2, max = Math.max.apply(null, values.map(function(v){return Math.abs(v);}).concat([1]));
-    var min=Math.min.apply(null,values), maxValue=Math.max.apply(null,values), span=maxValue-min||1;\n    var points = values.map(function(v,i){ return (i/(Math.max(1,values.length-1))*(w-pad*2)+pad).toFixed(1)+','+(hgt-pad-((v-min)/span)*(hgt-pad*2)).toFixed(1); }).join(' ');
+    var min=Math.min.apply(null,values), maxValue=Math.max.apply(null,values), span=maxValue-min||1;
+    var points = values.map(function(v,i){ return (i/(Math.max(1,values.length-1))*(w-pad*2)+pad).toFixed(1)+','+(hgt-pad-((v-min)/span)*(hgt-pad*2)).toFixed(1); }).join(' ');
     var svg = sv('svg',{class:'metric-spark '+(kind||''),viewBox:'0 0 '+w+' '+hgt,'aria-hidden':'true'});
     sv('polyline',{points:points,fill:'none',class:'spark-line'},svg);
     return svg;

@@ -2031,7 +2031,8 @@
       var rules = h('button', { id: 'account-rules-button', type: 'button', class: 'btn btn-sm', text: 'Prop rules', title: 'Edit the active account trading rules', onclick: function () { openAccountRulesDialog(); } });
       var archive = h('button', { type: 'button', class: 'btn btn-sm', text: 'Archive', title: 'Archive this account without deleting history', onclick: function () { openArchiveAccountDialog(); } });
       var archived = h('button', { type: 'button', class: 'btn btn-sm', text: 'Archived', title: 'View and restore archived accounts', onclick: function () { openArchivedAccountsDialog(); } });
-      var toolsMenu = h('details', { class: 'account-tools' }, h('summary', { text: '⋯', 'aria-label': 'Account actions' }), h('div', { class: 'account-tools-menu' }, add, edit, rules, archive, archived));\n      panel.appendChild(select); panel.appendChild(toolsMenu);
+      var toolsMenu = h('details', { class: 'account-tools' }, h('summary', { text: '⋯', 'aria-label': 'Account actions' }), h('div', { class: 'account-tools-menu' }, add, edit, rules, archive, archived));
+      panel.appendChild(select); panel.appendChild(toolsMenu);
       var heading = topbar.querySelector('.workspace-heading');
       if (heading && heading.nextSibling) topbar.insertBefore(panel, heading.nextSibling); else topbar.insertBefore(panel, topbar.firstChild);
     }

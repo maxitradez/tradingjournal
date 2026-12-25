@@ -1,4 +1,4 @@
-const CACHE_NAME = "pipbook-shell-v9";
+const CACHE_NAME = "pipbook-shell-v10";
 const APP_SHELL = [
   "/",
   "/index.html",
@@ -24,6 +24,7 @@ const APP_SHELL = [
   "/layout-reference.css",
   "/dashboard-reference.css",
   "/ship-polish.css",
+  "/institutional-dashboard.css",
   "/pro.css",
   "/premium-theme.css",
   "/supabase-config.js",

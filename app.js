@@ -758,8 +758,9 @@
     function X(i) { return m.l + (i / n) * pw; }
     function Y(v) { return m.t + (1 - (v - y0) / (y1 - y0)) * ph; }
     var svg = sv('svg', { width: W, height: H, viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': o.aria }), defs = sv('defs', {}, svg), g = sv('linearGradient', { id: o.gid, x1: '0', y1: '0', x2: '0', y2: '1' }, defs);
-    sv('stop', { offset: '0', style: 'stop-color:#10B981;stop-opacity:' + (o.flip ? '0' : '.24') }, g);
-    sv('stop', { offset: '1', style: 'stop-color:#10B981;stop-opacity:' + (o.flip ? '.24' : '0') }, g);
+    var gradientColor=o.color||'var(--accent)', areaOpacity=o.areaOpacity||'.38';
+    sv('stop', { offset: '0', style: 'stop-color:'+gradientColor+';stop-opacity:' + (o.flip ? '0' : areaOpacity) }, g);
+    sv('stop', { offset: '1', style: 'stop-color:'+gradientColor+';stop-opacity:' + (o.flip ? areaOpacity : '0') }, g);
     ticks.forEach(function (v) {
       var y = Y(v);
       sv('line', { x1: m.l, x2: W - m.r, y1: y, y2: y, class: v === 0 ? 'zero' : 'gridl' }, svg);
@@ -888,7 +889,7 @@
       xTicks=xTicks.filter(function(v,i,arr){return arr.indexOf(v)===i;});
       setTimeout(function(){
         lineChart(chart,{
-          vals:vals,xTicks:xTicks,gid:'account-growth-fill',includeZero:false,
+          vals:vals,xTicks:xTicks,gid:'account-growth-fill',includeZero:false,color:'#10B981',areaOpacity:'.24',
           yLabel:function(v){return CUR+Math.round(v).toLocaleString('en-US');},
           xLabel:function(i){return dates[i]||'';},
           aria:'Account equity curve ending at '+CUR+fmt(vals[vals.length-1]),
@@ -916,7 +917,10 @@
     var greeting=document.querySelector('.app-greeting');
     if(greeting){
       var oldPill=greeting.querySelector('.dashboard-plan-pill');if(oldPill)oldPill.remove();
-      greeting.appendChild(h('span',{class:'dashboard-plan-pill',text:a.n?pct(a.followed/a.n)+' plan kept':'Plan data pending'}));
+      var shieldIcon=sv('svg',{viewBox:'0 0 24 24','aria-hidden':'true'});
+      sv('path',{d:'M12 3 19 6v5c0 4.8-3.1 7.7-7 10-3.9-2.3-7-5.2-7-10V6z'},shieldIcon);
+      sv('path',{d:'m8.5 12 2.2 2.2 4.8-4.8'},shieldIcon);
+      greeting.appendChild(h('span',{class:'dashboard-plan-pill'},shieldIcon,a.n?pct(a.followed/a.n)+' plan kept':'Plan data pending'));
     }
 
     var hero=h('section',{class:'panel dashboard-hero-card'});
@@ -1026,7 +1030,7 @@
       var recentRows=a.sorted.slice(-6).reverse();
       function recentRow(t){
         var row=h('li',{class:'institutional-trade-row'});
-        row.appendChild(h('span',{class:'direction-tile '+(t.pnl>=0?'direction-positive':'direction-negative'),text:t.side==='sell'?'↘':'↗','aria-hidden':'true'}));
+        row.appendChild(h('span',{class:'direction-tile '+(t.side==='sell'?'direction-negative':'direction-positive'),text:t.side==='sell'?'↘':'↗','aria-hidden':'true'}));
         var details=h('div',{class:'recent-trade-details'},
           h('div',{class:'recent-trade-title'},h('strong',{text:t.asset}),h('span',{class:'pill direction-badge',text:t.side==='sell'?'Short':'Long'}),t.r!=null?h('span',{class:'r-pill',text:fmtR(t.r)}):null),
           h('span',{class:'recent-trade-time',text:fmtDate(t.date)+(t.time?' · '+t.time:'')}));

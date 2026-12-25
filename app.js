@@ -879,7 +879,8 @@
         for(var j=0;j<a.sorted.length;j++){ if(new Date(a.sorted[j].date+'T23:59:59').getTime()>=cutoff){first=j;break;} first=j+1; }
       }
       var vals=running.slice(first);
-      var dates=[first===0?'Start':fmtDate(a.sorted[first-1].date)].concat(a.sorted.slice(first).map(function(t){return fmtDate(t.date);}));
+      function chartDate(value){var d=parseYmd(value);return MON[d.getMonth()]+' '+d.getDate();}
+      var dates=[first===0?'Start':chartDate(a.sorted[first-1].date)].concat(a.sorted.slice(first).map(function(t){return chartDate(t.date);}));
       if(vals.length<2) { vals=[balance,balance]; dates=['Start','Today']; first=0; }
       var n=vals.length-1, xTicks=[0];
       if(n>1) xTicks.push(Math.round(n/2));
@@ -1788,6 +1789,7 @@
   /* ---------- routing + render ---------- */
   var RENDER = { dashboard: viewDashboard, calendar: viewCalendar, trades: viewTrades, playbooks: viewPlaybooks, reports: viewReports, insights: viewInsights, settings: viewSettings, profile: function (box) { if (window.MaxiProfileUI) window.MaxiProfileUI.render(box); else box.textContent = 'Profile is loading…'; } };
   function renderView() {
+    document.body.classList.toggle('dashboard-active', state.view === 'dashboard');
     var box = $('v-' + state.view), accountPanel = document.getElementById('account-workspace');
     if (state.view === 'dashboard' && accountPanel) accountPanel.remove();
     box.textContent = ''; RENDER[state.view](box);

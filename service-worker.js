@@ -1,7 +1,10 @@
-const CACHE_NAME = "pipbook-shell-v7";
+const CACHE_NAME = "pipbook-shell-v8";
 const APP_SHELL = [
   "/",
   "/index.html",
+  "/privacy.html",
+  "/terms.html",
+  "/delete-account.html",
   "/manifest.webmanifest",
   "/pwa-icon-192.png",
   "/pwa-icon-512.png",

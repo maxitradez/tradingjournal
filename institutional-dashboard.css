@@ -224,3 +224,6 @@ html body .wrap .foot {color:#4F5765}
   .recent-trade-title strong {overflow-wrap:anywhere}
   .hero-net-meta {overflow-wrap:anywhere}
 }
+
+.mobile-bottom-nav a.is-active {color:#F2F4F7}
+.mobile-bottom-nav a.is-active svg {stroke:#10B981}

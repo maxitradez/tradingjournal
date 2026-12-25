@@ -206,3 +206,21 @@ html body .wrap .foot {color:#4F5765}
   html body #v-dashboard > .reference-today,html body #v-dashboard > .motivation-reminder {grid-column:1/-1}
   .mobile-bottom-nav {display:none!important}
 }
+
+/* Numeric alignment across every dashboard value. */
+.hero-net-value,.hero-change-pill,.hero-balance-value,.metric-value,.metric-corner-note,
+.metric-status,.avg-r-value,.avg-r-missing,.recent-trade-result strong,.guardrail-top strong,
+.guardrail-item p,.account-subtitle,.best-worst-values,.reference-today strong {
+  font-variant-numeric:tabular-nums;
+  letter-spacing:-.02em;
+}
+.best-worst-values strong {min-width:0;overflow-wrap:anywhere}
+.account-growth-chart .tick {font-variant-numeric:tabular-nums}
+@media (max-width:430px) {
+  html body #v-dashboard .metric-card {min-width:0}
+  html body #v-dashboard .best-worst-card {overflow:hidden}
+  .best-worst-values {gap:5px}
+  .best-worst-values strong {font-size:clamp(13px,3.6vw,16px)}
+  .recent-trade-title strong {overflow-wrap:anywhere}
+  .hero-net-meta {overflow-wrap:anywhere}
+}

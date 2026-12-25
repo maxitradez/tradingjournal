@@ -2079,14 +2079,7 @@
     if (pageTitle) pageTitle.textContent = pageTitles[name] || 'Dashboard';
     VIEWS.forEach(function (v) { var el = $('v-' + v); el.hidden = v !== name; if (v !== name) el.textContent = ''; });
     Array.prototype.forEach.call($('nav').querySelectorAll('a'), function (a) { if (a.getAttribute('data-v') === name) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
-    document.body.classList.remove('mobile-nav-open');
-    var menuButton = $('mobile-menu-toggle');
-    if (menuButton) {
-      menuButton.setAttribute('aria-expanded', 'false');
-      menuButton.setAttribute('aria-label', 'Open more sections');
-      var menuLabel = menuButton.querySelector('b');
-      if (menuLabel) menuLabel.textContent = 'More';
-    }
+    setMobileMenu(false);
     renderView();
   }
 
@@ -2205,14 +2198,25 @@
     else if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
     else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
   });
+  var headerMenuButton = $('header-menu-toggle');
   var mobileMenuButton = $('mobile-menu-toggle');
+  function setMobileMenu(open) {
+    document.body.classList.toggle('mobile-nav-open', open);
+    [headerMenuButton, mobileMenuButton].forEach(function (button) {
+      if (!button) return;
+      button.setAttribute('aria-expanded', String(open));
+      button.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+      var label = button.querySelector('b');
+      if (label) label.textContent = open ? 'Close' : 'Menu';
+    });
+  }
+  if (headerMenuButton) headerMenuButton.addEventListener('click', function () {
+    setMobileMenu(!document.body.classList.contains('mobile-nav-open'));
+  });
+
   if (mobileMenuButton) mobileMenuButton.addEventListener('click', function () {
     var open = !document.body.classList.contains('mobile-nav-open');
-    document.body.classList.toggle('mobile-nav-open', open);
-    mobileMenuButton.setAttribute('aria-expanded', String(open));
-    mobileMenuButton.setAttribute('aria-label', open ? 'Close menu' : 'Open more sections');
-    var label = mobileMenuButton.querySelector('b');
-    if (label) label.textContent = open ? 'Close' : 'More';
+    setMobileMenu(open);
   });
   $('nav').addEventListener('click', function (event) {
     if (event.target.closest('a[data-v]')) {

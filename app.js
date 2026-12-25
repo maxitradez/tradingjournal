@@ -152,6 +152,17 @@
     a.redDays = dk.filter(function (k) { return a.days[k].net < 0; }).length;
     return a;
   }
+  function maxDrawdownPercent(a, startingBalance) {
+    var initial = Number(startingBalance) || 0;
+    if (initial <= 0 || !a || !a.sorted || !a.sorted.length) return 0;
+    var equity = initial, peak = initial, maximum = 0;
+    a.sorted.forEach(function (trade) {
+      equity += Number(trade.pnl) || 0;
+      if (equity > peak) peak = equity;
+      if (peak > 0) maximum = Math.max(maximum, (peak - equity) / peak * 100);
+    });
+    return maximum;
+  }
   function computeScore(a) {
     if (a.n < 5) return null;
     var wl = a.losses === 0 ? (a.wins > 0 ? Infinity : 0) : (a.wins === 0 ? 0 : a.avgWin / -a.avgLoss);
@@ -694,7 +705,7 @@
       ['Profit factor', !has ? '—' : a.pf == null ? '—' : a.pf === Infinity ? '∞' : a.pf.toFixed(2), '', 'Gross win / gross loss'],
       ['Avg R', a.rN ? fmtR(a.avgR) : '—', a.rN ? cls(a.avgR) : '', a.rN ? 'Over ' + a.rN + (a.rN === 1 ? ' trade' : ' trades') : 'Needs R values'],
       ['Account', bal ? CUR + fmt(bal + a.total) : '—', bal ? cls(a.total) : '', bal ? pcts(a.total / bal * 100) + ' since start' : 'Set it in Trading Setup'],
-      ['Max drawdown', has ? (a.maxDD ? MINUS + CUR + fmt(a.maxDD) : CUR + '0.00') : '—', a.maxDD ? 'neg' : '', bal && a.maxDD ? MINUS + (a.maxDD / bal * 100).toFixed(1) + '% of account' : 'Peak to trough']
+      ['Max drawdown', has ? (a.maxDD ? MINUS + CUR + fmt(a.maxDD) : CUR + '0.00') : '—', a.maxDD ? 'neg' : '', bal && a.maxDD ? MINUS + maxDrawdownPercent(a, bal).toFixed(1) + '% from peak' : 'Peak to trough']
     ];
     tiles.forEach(function (t) { box.appendChild(h('div', { class: 'stat' }, h('div', { class: 'stat-label', text: t[0] }), h('div', { class: 'stat-value ' + t[2], text: t[1] }), h('div', { class: 'stat-sub', text: t[3] }))); });
     return box;
@@ -917,8 +928,8 @@
     var winCard=metric('Win rate',a.n?pct(a.winRate):'—',a.n?a.wins+'W · '+a.losses+'L · '+a.be+'BE':'No trades yet',ringMetric(a.winRate),'win-metric');
     var pfCard=metric('Profit factor',a.pf==null?'—':a.pf===Infinity?'∞':a.pf.toFixed(2),'Gross win / gross loss',miniSpark(a.sorted.map(function(t){return t.pnl;}),'spark-positive'),'');
     var avgCard=metric('Avg R',a.rN?fmtR(a.avgR):'—',a.rN?'Over '+a.rN+' trades':'Needs R values',null,a.avgR>=0?'positive':'negative');
-    var ddPct=startingBalance&&a.maxDD?(a.maxDD/startingBalance*100):0;
-    var ddCard=metric('Max drawdown',a.n?(a.maxDD?MINUS+CUR+fmt(a.maxDD):CUR+'0.00'):'—',startingBalance&&a.maxDD?MINUS+ddPct.toFixed(1)+'% of account':'Peak to trough',miniSpark(a.dd,'spark-negative'),'negative');
+    var ddPct=startingBalance&&a.maxDD?maxDrawdownPercent(a,startingBalance):0;
+    var ddCard=metric('Max drawdown',a.n?(a.maxDD?MINUS+CUR+fmt(a.maxDD):CUR+'0.00'):'—',startingBalance&&a.maxDD?MINUS+ddPct.toFixed(1)+'% from peak':'Peak to trough',miniSpark(a.dd,'spark-negative'),'negative');
     var bestCard=metric('Best trade',bestTrade?signed(bestTrade.pnl):'—',bestTrade?bestTrade.asset+' · '+(bestTrade.side==='sell'?'Short':'Long'):'No trades yet',miniSpark(a.sorted.map(function(t){return t.pnl;}),'spark-positive'),'');
     if(bestTrade&&worstTrade)bestCard.appendChild(h('span',{class:'best-worst-pill',text:'Worst: '+signed(worstTrade.pnl)}));
     [tradesCard,winCard,pfCard,avgCard,ddCard,bestCard].forEach(function(c){stats.appendChild(c);});

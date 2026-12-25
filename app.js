@@ -929,7 +929,7 @@
     box.appendChild(activity);
     if(a.n){
       var recent=h('ul',{class:'recent'});
-      a.sorted.slice(-6).reverse().forEach(function(t){recent.appendChild(h('li',null,h('div',null,h('div',{class:'asset'},h('strong',{text:t.asset}),h('span',{class:'pill',text:t.side==='sell'?'Sell':'Buy'}),planPill(t)),h('div',{class:'m',text:fmtDate(t.date)})),h('div',{class:'p '+cls(t.pnl),text:signed(t.pnl)+(t.r!=null?' · '+fmtR(t.r):'')}));});
+      a.sorted.slice(-6).reverse().forEach(function(t){recent.appendChild(h('li',null,h('div',null,h('div',{class:'asset'},h('strong',{text:t.asset}),h('span',{class:'pill',text:t.side==='sell'?'Sell':'Buy'}),planPill(t)),h('div',{class:'m',text:fmtDate(t.date)})),h('div',{class:'p '+cls(t.pnl),text:signed(t.pnl)+(t.r!=null?' · '+fmtR(t.r):'')})));});
       var disclosure=h('details',{class:'recent-trades-disclosure'},h('summary',null,h('strong',{text:'Recent trades'}),h('span',{class:'recent-summary-action',text:'View recent'})),h('div',{class:'recent-trades-content'},h('a',{href:'#trades',text:'Open trade log'}),recent));
       box.appendChild(h('section',{class:'panel recent-trades-panel'},disclosure));
     }

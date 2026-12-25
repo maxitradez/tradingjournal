@@ -161,3 +161,66 @@ html body .wrap #account-workspace .account-tools>summary::-webkit-details-marke
 html body .wrap #account-workspace .account-tools-menu{position:absolute;z-index:150;top:calc(100% + 7px);right:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;min-width:210px;padding:10px;border:1px solid var(--line-strong);border-radius:13px;background:#10201A;box-shadow:0 12px 30px #0009}
 html body .wrap #account-workspace .account-tools-menu .btn{display:block!important;min-height:38px;padding:8px 9px;font-size:11px}
 @media(max-width:640px){html body .wrap #account-workspace{gap:7px!important}html body .wrap #account-workspace .account-tools-menu{min-width:190px}}
+
+/* Mobile navigation: five useful destinations plus an expandable More menu. */
+html,body{max-width:100%;overflow-x:hidden}
+html body .wrap,html body .wrap main,html body .wrap #v-dashboard{min-width:0;max-width:100%}
+html body .wrap *{box-sizing:border-box}
+@media(max-width:640px){
+ html body{padding-left:12px;padding-right:12px;padding-bottom:calc(94px + env(safe-area-inset-bottom))}
+ html body .wrap .nav{
+   position:fixed;z-index:300;left:8px;right:8px;bottom:calc(7px + env(safe-area-inset-bottom));top:auto;
+   display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:stretch;gap:3px;
+   padding:7px 6px;border:1px solid var(--line-strong);border-radius:18px;
+   background:rgba(10,18,16,.97);backdrop-filter:blur(18px);box-shadow:0 12px 38px #0009;
+   max-height:calc(100dvh - 24px);overflow:visible
+ }
+ html body .wrap .nav>a{display:flex!important;flex-direction:column;align-items:center;justify-content:center;min-width:0;min-height:51px;padding:5px 1px;border-radius:11px;font-size:10px;line-height:1.1;white-space:nowrap}
+ html body .wrap .nav>a[data-v="dashboard"]{grid-column:1}
+ html body .wrap .nav>a[data-v="trades"]{grid-column:2;font-size:0}
+ html body .wrap .nav>a[data-v="trades"]:after{content:"Journal";font-size:10px}
+ html body .wrap .nav>a[data-v="calendar"]{grid-column:3}
+ html body .wrap .nav>a[data-v="insights"]{grid-column:4;font-size:0}
+ html body .wrap .nav>a[data-v="insights"]:after{content:"Stats";font-size:10px}
+ html body .wrap .nav>a[data-v="playbooks"],html body .wrap .nav>a[data-v="reports"],html body .wrap .nav>a[data-v="settings"],html body .wrap .nav>a[data-v="profile"]{display:none!important}
+ html body .wrap .nav .nav-more-toggle{
+   grid-column:5;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+   min-width:0;min-height:51px;padding:4px 1px;border:0;border-radius:11px;background:transparent;color:var(--muted);
+   font:600 10px inherit;cursor:pointer
+ }
+ html body .wrap .nav .nav-more-toggle span{display:block;width:17px;height:2px;border-radius:2px;background:currentColor}
+ html body .wrap .nav .nav-more-toggle b{font-size:10px;font-weight:600}
+ html body .wrap .nav>a:before{font-size:18px;line-height:1.15;margin-bottom:2px;color:var(--muted)}
+ html body .wrap .nav>a[data-v="dashboard"]:before{content:"▦"}
+ html body .wrap .nav>a[data-v="trades"]:before{content:"▤"}
+ html body .wrap .nav>a[data-v="calendar"]:before{content:"▦"}
+ html body .wrap .nav>a[data-v="insights"]:before{content:"▥"}
+ html body .wrap .nav>a[data-v="profile"]:before{content:"♙"}
+ html body .wrap .nav>a.active,html body .wrap .nav>a[aria-current="page"]{color:var(--accent);background:rgba(46,230,168,.09)}
+ html body .wrap .nav>a.active:before,html body .wrap .nav>a[aria-current="page"]:before{color:var(--accent)}
+ html body.mobile-nav-open .wrap .nav{
+   grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:10px;
+   box-shadow:0 18px 48px #000b
+ }
+ html body.mobile-nav-open .wrap .nav>a[data-v="playbooks"],
+ html body.mobile-nav-open .wrap .nav>a[data-v="reports"],
+ html body.mobile-nav-open .wrap .nav>a[data-v="settings"],
+ html body.mobile-nav-open .wrap .nav>a[data-v="profile"]{display:flex!important}
+ html body.mobile-nav-open .wrap .nav .nav-more-toggle{grid-column:auto;background:rgba(46,230,168,.08);color:var(--accent)}
+ html body .wrap .dashboard-hero-card,html body .wrap .metric-card,html body .wrap .reference-today,html body .wrap .drawdown-wide-card{min-width:0}
+ html body .wrap .hero-metrics-row{min-width:0}
+ html body .wrap .hero-net{min-width:0;flex:1}
+ html body .wrap .hero-account-balance{flex:0 1 42%;overflow-wrap:anywhere}
+ html body .wrap .hero-account-balance strong{white-space:normal;overflow-wrap:anywhere}
+ html body .wrap .reference-stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ html body .wrap .account-growth-chart{width:100%;min-width:0}
+ html body .wrap .account-growth-chart svg{max-width:100%}
+}
+@media(max-width:360px){
+ html body .wrap .app-greeting-title{font-size:26px}
+ html body .wrap .hero-metrics-row{align-items:flex-start;flex-direction:column}
+ html body .wrap .hero-account-balance{align-items:flex-start;max-width:100%;width:100%}
+ html body .wrap .reference-stats-grid{gap:7px}
+ html body .wrap .metric-card{padding:11px 9px}
+ html body .wrap .metric-value{font-size:23px}
+}

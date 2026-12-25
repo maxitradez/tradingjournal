@@ -2079,12 +2079,6 @@
     if (pageTitle) pageTitle.textContent = pageTitles[name] || 'Dashboard';
     VIEWS.forEach(function (v) { var el = $('v-' + v); el.hidden = v !== name; if (v !== name) el.textContent = ''; });
     Array.prototype.forEach.call($('nav').querySelectorAll('a'), function (a) { if (a.getAttribute('data-v') === name) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
-    var moreNav = $('nav').querySelector('.nav-more');
-    if (moreNav) {
-      var moreActive = ['playbooks', 'reports', 'insights', 'settings', 'profile'].indexOf(name) >= 0;
-      moreNav.open = false;
-      moreNav.querySelector('summary').classList.toggle('is-active', moreActive);
-    }
     document.body.classList.remove('mobile-nav-open');
     var menuButton = $('mobile-menu-toggle');
     if (menuButton) menuButton.setAttribute('aria-expanded', 'false');
@@ -2211,6 +2205,9 @@
     var open = !document.body.classList.contains('mobile-nav-open');
     document.body.classList.toggle('mobile-nav-open', open);
     mobileMenuButton.setAttribute('aria-expanded', String(open));
+    mobileMenuButton.setAttribute('aria-label', open ? 'Close menu' : 'Open more sections');
+    var label = mobileMenuButton.querySelector('b');
+    if (label) label.textContent = open ? 'Close' : 'More';
   });
   $('nav').addEventListener('click', function (event) {
     if (event.target.closest('a[data-v]')) {

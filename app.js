@@ -2219,10 +2219,7 @@
     setMobileMenu(open);
   });
   $('nav').addEventListener('click', function (event) {
-    if (event.target.closest('a[data-v]')) {
-      document.body.classList.remove('mobile-nav-open');
-      if (mobileMenuButton) mobileMenuButton.setAttribute('aria-expanded', 'false');
-    }
+    if (event.target.closest('a[data-v]')) setMobileMenu(false);
   });
   window.addEventListener('hashchange', function () { setView(location.hash.replace('#', '')); });
   var lastW = 0, raf = 0;

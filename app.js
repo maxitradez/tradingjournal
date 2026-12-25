@@ -831,7 +831,7 @@
   }
   function miniSpark(values, kind) {
     var w = 180, hgt = 28, pad = 2, max = Math.max.apply(null, values.map(function(v){return Math.abs(v);}).concat([1]));
-    var points = values.map(function(v,i){ return (i/(Math.max(1,values.length-1))*(w-pad*2)+pad).toFixed(1)+','+(hgt-pad-(v/max)*(hgt-pad*2)).toFixed(1); }).join(' ');
+    var min=Math.min.apply(null,values), maxValue=Math.max.apply(null,values), span=maxValue-min||1;\n    var points = values.map(function(v,i){ return (i/(Math.max(1,values.length-1))*(w-pad*2)+pad).toFixed(1)+','+(hgt-pad-((v-min)/span)*(hgt-pad*2)).toFixed(1); }).join(' ');
     var svg = sv('svg',{class:'metric-spark '+(kind||''),viewBox:'0 0 '+w+' '+hgt,'aria-hidden':'true'});
     sv('polyline',{points:points,fill:'none',class:'spark-line'},svg);
     return svg;
@@ -2030,7 +2030,7 @@
       var rules = h('button', { id: 'account-rules-button', type: 'button', class: 'btn btn-sm', text: 'Prop rules', title: 'Edit the active account trading rules', onclick: function () { openAccountRulesDialog(); } });
       var archive = h('button', { type: 'button', class: 'btn btn-sm', text: 'Archive', title: 'Archive this account without deleting history', onclick: function () { openArchiveAccountDialog(); } });
       var archived = h('button', { type: 'button', class: 'btn btn-sm', text: 'Archived', title: 'View and restore archived accounts', onclick: function () { openArchivedAccountsDialog(); } });
-      panel.appendChild(select); panel.appendChild(add); panel.appendChild(edit); panel.appendChild(rules); panel.appendChild(archive); panel.appendChild(archived);
+      var toolsMenu = h('details', { class: 'account-tools' }, h('summary', { text: '⋯', 'aria-label': 'Account actions' }), h('div', { class: 'account-tools-menu' }, add, edit, rules, archive, archived));\n      panel.appendChild(select); panel.appendChild(toolsMenu);
       var heading = topbar.querySelector('.workspace-heading');
       if (heading && heading.nextSibling) topbar.insertBefore(panel, heading.nextSibling); else topbar.insertBefore(panel, topbar.firstChild);
     }

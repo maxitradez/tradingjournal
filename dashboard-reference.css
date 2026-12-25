@@ -153,3 +153,11 @@ html body .wrap .foot{display:none}
  html body .wrap .nav a.active,html body .wrap .nav a[aria-current="page"]{color:var(--accent);background:rgba(46,230,168,.08)}
  html body .wrap .nav a.active:before,html body .wrap .nav a[aria-current="page"]:before{color:var(--accent)}
 }
+
+/* Account management stays reachable without crowding the mobile reference layout. */
+html body .wrap #account-workspace .account-tools{position:relative;flex:0 0 auto}
+html body .wrap #account-workspace .account-tools>summary{display:grid;place-items:center;list-style:none;width:42px;height:42px;border:1px solid var(--line-strong);border-radius:12px;color:var(--muted);font-size:24px;line-height:1;cursor:pointer}
+html body .wrap #account-workspace .account-tools>summary::-webkit-details-marker{display:none}
+html body .wrap #account-workspace .account-tools-menu{position:absolute;z-index:150;top:calc(100% + 7px);right:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;min-width:210px;padding:10px;border:1px solid var(--line-strong);border-radius:13px;background:#10201A;box-shadow:0 12px 30px #0009}
+html body .wrap #account-workspace .account-tools-menu .btn{display:block!important;min-height:38px;padding:8px 9px;font-size:11px}
+@media(max-width:640px){html body .wrap #account-workspace{gap:7px!important}html body .wrap #account-workspace .account-tools-menu{min-width:190px}}

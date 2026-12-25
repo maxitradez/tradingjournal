@@ -1,0 +1,155 @@
+/* PIPBOOK — reference dashboard implementation */ 
+:root{--bg:#0A1210;--surface:#0E1A17;--surface-2:#12211D;--line:#243630;--line-strong:#355047;--fg:#F5F8F7;--muted:#A3B2AC;--faint:#71827B;--accent:#2EE6A8;--accent-hot:#35E0A1;--on-accent:#07130F;--win:#35E0A1;--loss:#FF4D4D;--dash-panel:#12211D;--dash-panel-raised:#172923}
+html,body{background:var(--bg);color:var(--fg)}
+body{font-family:Inter,Figtree,system-ui,-apple-system,"Segoe UI",sans-serif}
+html body .wrap{max-width:1120px}
+html body .wrap .pipbook-app-header{border:0;padding:8px 0 12px;margin-bottom:12px}
+html body .wrap .app-brand h1{font-size:clamp(24px,3vw,30px);font-weight:800}
+html body .wrap .app-brand h1:before{content:"";display:inline-block;width:7px;height:22px;margin-right:5px;border-radius:6px 0 6px 0;background:var(--accent);transform:skew(-22deg)}
+html body .wrap .app-brand .tagline{letter-spacing:.28em}
+html body .wrap .app-greeting{padding:14px 0 18px}
+html body .wrap .app-current-date{font-size:14px}
+html body .wrap .app-greeting-title{font-size:clamp(29px,4.5vw,40px);font-weight:800}
+html body .wrap .app-greeting-subtitle{font-size:16px}
+html body .wrap .workspace-topbar{display:flex;align-items:center;gap:10px;margin:0 0 14px;padding:0;border:0;background:transparent;box-shadow:none}
+html body .wrap .workspace-heading{display:none}
+html body .wrap #account-workspace{margin:0!important;display:flex!important;gap:8px!important;flex-wrap:wrap}
+html body .wrap #account-workspace .account-select{max-width:100%!important;min-width:0!important;width:auto;min-height:44px!important;padding:10px 14px!important;border-radius:13px!important;background:#101C18!important;border:1px solid var(--line-strong)!important;color:var(--fg)!important;font-size:14px!important}
+html body .wrap #account-workspace .btn{min-height:40px;padding:8px 12px;font-size:12px}
+html body .wrap .workspace-actions{margin-left:auto}
+html body .wrap .workspace-actions #fab{display:none}
+html body .wrap #v-dashboard:not([hidden]){display:flex;flex-direction:column;gap:14px;min-width:0}
+html body .wrap #v-dashboard>*{width:100%;min-width:0;margin:0}
+html body .wrap .dashboard-hero-card,.drawdown-wide-card,.reference-today,.metric-card{background:linear-gradient(145deg,#12211D,#0E1A17);border:1px solid rgba(94,133,116,.25);border-radius:19px;box-shadow:inset 0 1px rgba(255,255,255,.025)}
+html body .wrap .dashboard-hero-card{padding:22px 22px 14px;border-color:rgba(46,230,168,.23);background:radial-gradient(ellipse at 85% 0%,rgba(46,230,168,.09),transparent 44%),linear-gradient(145deg,#12211D,#0E1A17)}
+.hero-metrics-row{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding-bottom:17px;border-bottom:1px solid var(--line)}
+.hero-label{margin:0 0 3px;color:var(--muted);font-size:14px;font-weight:600}
+.hero-net-value{display:block;font-size:clamp(38px,7vw,58px);font-weight:800;line-height:1.08;letter-spacing:-.045em;color:var(--accent)}
+.hero-net-meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:5px;color:var(--muted);font-size:13px}
+.since-pill,.best-worst-pill{display:inline-flex;padding:4px 9px;border-radius:8px;background:rgba(46,230,168,.13);color:var(--accent);font-size:12px;font-weight:700}
+.hero-account-balance{display:flex;flex-direction:column;align-items:flex-end;gap:3px;min-width:140px}
+.hero-account-balance span{color:var(--muted);font-size:13px}
+.hero-account-balance strong{font-size:clamp(22px,4vw,34px);letter-spacing:-.035em;white-space:nowrap}
+.account-chart-wrap{padding-top:15px}
+.equity-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px}
+.equity-heading h3{margin:0;font-size:20px}
+.equity-heading p{margin:2px 0 0;color:var(--muted);font-size:13px}
+.equity-ranges{display:flex;gap:3px;padding:3px;border:1px solid var(--line-strong);border-radius:12px}
+.range-button{border:0;border-radius:9px;padding:7px 14px;background:transparent;color:var(--muted);font:600 12px inherit;cursor:pointer}
+.range-button.is-active{background:var(--accent);color:#06150F}
+.account-growth-chart{position:relative;min-height:230px;overflow:hidden}
+.account-growth-chart svg{width:100%;height:auto;display:block}
+.account-growth-chart .ln{stroke:var(--accent);stroke-width:3.2;fill:none}
+.account-growth-chart .ar{opacity:1}
+.account-growth-chart .gridl{stroke:rgba(150,177,164,.17)}
+.account-growth-chart .zero{stroke:rgba(150,177,164,.28);stroke-dasharray:3 4}
+.account-growth-chart .tick{fill:var(--muted);font-size:12px}
+.account-growth-chart .dot-end{fill:var(--accent);stroke:#D7FFF1;stroke-width:2}
+.account-growth-chart .end-label{fill:var(--accent);font-weight:800;font-size:13px}
+.account-growth-chart .guide{stroke:var(--accent);stroke-dasharray:3 4}
+.account-growth-chart .hover-dot{fill:var(--accent)}
+.account-growth-chart .tip{position:absolute;top:5px;right:8px;padding:8px 10px;border:1px solid rgba(46,230,168,.45);border-radius:10px;background:#10231D;color:var(--fg);font-size:12px;box-shadow:0 8px 22px #0005}
+.reference-stats-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.metric-card{position:relative;display:flex;flex-direction:column;align-items:flex-start;min-height:125px;padding:16px 17px;overflow:hidden}
+.metric-card-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;color:var(--muted);font-size:13px;font-weight:600}
+.metric-value{display:block;margin:7px 0 2px;font-size:clamp(27px,4.4vw,36px);line-height:1.05;letter-spacing:-.04em}
+.metric-sub{color:var(--muted);font-size:12px;line-height:1.35}
+.metric-card.positive .metric-value{color:var(--accent)}
+.metric-card.negative .metric-value{color:var(--loss)}
+.metric-card .metric-spark{position:absolute;left:0;right:0;bottom:0;width:100%;height:28px;opacity:.95}
+.spark-line{stroke:var(--accent);stroke-width:2;fill:none}
+.spark-negative .spark-line{stroke:var(--loss)}
+.win-metric{padding-right:74px}
+.win-ring{position:absolute;right:15px;top:25px;width:48px;height:48px}
+.ring-track{fill:none;stroke:#29433B;stroke-width:5}
+.ring-value{fill:none;stroke:var(--accent);stroke-width:5;stroke-linecap:round}
+.best-worst-pill{margin-top:7px;font-size:10px;padding:3px 7px}
+.drawdown-wide-card{padding:14px 18px 8px;overflow:hidden}
+.drawdown-wide-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.drawdown-wide-head>span{font-size:17px;font-weight:700}
+.drawdown-wide-head>div{display:flex;flex-direction:column;align-items:flex-end}
+.drawdown-wide-head strong{font-size:30px;color:var(--loss);line-height:1.05}
+.drawdown-wide-head small{color:var(--loss);font-size:12px}
+.drawdown-wide-card .metric-spark{width:100%;height:36px;margin-top:5px}
+.drawdown-wide-card .spark-line{stroke-width:2}
+.reference-today{padding:17px 18px}
+.reference-today-head{display:flex;align-items:center;justify-content:space-between}
+.reference-today-head h3{margin:0;font-size:19px}
+.today-icon{display:grid;place-items:center;width:34px;height:34px;border:1px solid var(--line-strong);border-radius:10px;color:var(--muted)}
+.today-meta-line{display:flex;align-items:center;gap:10px;margin:8px 0 12px}
+.today-tag{padding:4px 9px;border-radius:7px;background:#183E37;color:#B5FBE0;font-size:11px;font-weight:700}
+.today-meta-line .sub{color:var(--muted);font-size:12px}
+.reference-today-columns{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:13px;overflow:hidden}
+.reference-today-columns>div{display:flex;flex-direction:column;gap:2px;padding:12px 13px;min-width:0}
+.reference-today-columns>div+div{border-left:1px solid var(--line)}
+.reference-today-columns .stat-label{color:var(--muted);font-size:12px}
+.reference-today-columns strong{font-size:24px;line-height:1.1}
+.reference-today-columns small{color:var(--muted);font-size:12px}
+.reference-log-trade{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:44px;margin-top:10px;padding:8px 13px;border:1px solid var(--accent);border-radius:12px;background:transparent;color:var(--accent);font:700 14px inherit;cursor:pointer}
+html body .wrap .recent-trades-panel{padding:16px;border-radius:16px}
+html body .wrap .recent-trades-disclosure>summary{display:flex;justify-content:space-between;cursor:pointer;list-style:none}
+html body .wrap .recent-trades-disclosure>summary::-webkit-details-marker{display:none}
+html body .wrap .recent-trades-content{padding-top:12px}
+html body .wrap .nav{display:none}
+html body .wrap .foot{display:none}
+@media(min-width:641px){
+ html body .wrap .nav{display:flex}
+ html body .wrap .reference-stats-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ html body .wrap #v-dashboard{gap:16px}
+}
+@media(max-width:640px){
+ html body{padding:10px 12px calc(88px + env(safe-area-inset-bottom))}
+ html body .wrap .pipbook-app-header{padding:5px 2px 12px}
+ html body .wrap .app-header-top{min-height:44px}
+ html body .wrap .app-brand h1{font-size:25px}
+ html body .wrap .app-header-actions{gap:9px}
+ html body .wrap .icon-action,html body .wrap .profile-avatar{width:40px;height:40px;flex-basis:40px}
+ html body .wrap .app-greeting{padding:13px 0 15px}
+ html body .wrap .app-greeting-title{font-size:clamp(27px,7vw,35px)}
+ html body .wrap .app-greeting-subtitle{font-size:14px}
+ html body .wrap .workspace-topbar{margin-bottom:12px}
+ html body .wrap #account-workspace{width:100%;display:flex!important}
+ html body .wrap #account-workspace .account-select{width:100%;flex:1 1 100%}
+ html body .wrap #account-workspace .btn{display:none}
+ html body .wrap .workspace-actions{display:none}
+ html body .wrap .dashboard-hero-card{padding:17px 14px 11px;border-radius:17px}
+ html body .wrap .hero-metrics-row{gap:8px}
+ html body .wrap .hero-net-value{font-size:clamp(35px,9vw,48px)}
+ html body .wrap .hero-net-meta{font-size:11px;gap:6px}
+ html body .wrap .hero-account-balance{min-width:0;max-width:42%}
+ html body .wrap .hero-account-balance strong{font-size:clamp(17px,4.4vw,23px)}
+ html body .wrap .hero-account-balance span{font-size:11px}
+ html body .wrap .equity-heading{align-items:flex-start;flex-wrap:wrap}
+ html body .wrap .equity-heading h3{font-size:18px}
+ html body .wrap .range-button{padding:6px 11px}
+ html body .wrap .account-growth-chart{min-height:185px}
+ html body .wrap .account-growth-chart .tick{font-size:10px}
+ html body .wrap .reference-stats-grid{gap:9px}
+ html body .wrap .metric-card{min-height:112px;padding:13px 12px;border-radius:15px}
+ html body .wrap .metric-value{font-size:clamp(24px,6.3vw,31px)}
+ html body .wrap .metric-card-heading{font-size:11px}
+ html body .wrap .metric-sub{font-size:10px}
+ html body .wrap .win-ring{width:41px;height:41px;right:9px;top:23px}
+ html body .wrap .win-metric{padding-right:55px}
+ html body .wrap .drawdown-wide-card{padding:12px 13px 7px}
+ html body .wrap .drawdown-wide-head strong{font-size:25px}
+ html body .wrap .reference-today{padding:14px 12px}
+ html body .wrap .reference-today-columns>div{padding:10px 9px}
+ html body .wrap .reference-today-columns strong{font-size:21px}
+ html body .wrap .reference-today-columns small{font-size:10px}
+ html body .wrap .nav{position:fixed;z-index:130;left:8px;right:8px;bottom:calc(7px + env(safe-area-inset-bottom));top:auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:7px 5px;border:1px solid var(--line-strong);border-radius:17px;background:rgba(14,26,23,.97);box-shadow:0 12px 35px #0008}
+ html body .wrap .nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;min-height:49px;padding:5px 1px;border-radius:10px;font-size:10px;line-height:1.15;text-align:center}
+ html body .wrap .nav a:before{font-size:18px;line-height:1.1;margin-bottom:2px;color:var(--muted)}
+ html body .wrap .nav a[data-v="dashboard"]:before{content:"▦"}
+ html body .wrap .nav a[data-v="trades"]:before{content:"▤"}
+ html body .wrap .nav a[data-v="calendar"]:before{content:"▦"}
+ html body .wrap .nav a[data-v="insights"]:before{content:"▥"}
+ html body .wrap .nav a[data-v="profile"]:before{content:"♙"}
+ html body .wrap .nav a[data-v="playbooks"],html body .wrap .nav a[data-v="reports"],html body .wrap .nav a[data-v="settings"],html body .wrap .nav .nav-more-toggle{display:none!important}
+ html body .wrap .nav a[data-v="trades"]{font-size:0}
+ html body .wrap .nav a[data-v="trades"]:after{content:"Journal";font-size:10px}
+ html body .wrap .nav a[data-v="insights"]{font-size:0}
+ html body .wrap .nav a[data-v="insights"]:after{content:"Stats";font-size:10px}
+ html body .wrap .nav a.active,html body .wrap .nav a[aria-current="page"]{color:var(--accent);background:rgba(46,230,168,.08)}
+ html body .wrap .nav a.active:before,html body .wrap .nav a[aria-current="page"]:before{color:var(--accent)}
+}

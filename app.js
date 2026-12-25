@@ -740,7 +740,8 @@
     var vals = o.vals, n = vals.length - 1;
     if (n < 1) { box.appendChild(h('p', { class: 'empty', text: o.empty })); return; }
     var W = Math.max(260, Math.floor(box.clientWidth) || 600), H = 250, m = { t: 22, r: 18, b: 30, l: 58 };
-    var ticks = niceTicks(Math.min.apply(null, vals.concat(0)), Math.max.apply(null, vals.concat(0)), 4);
+    var tickValues = vals.concat(o.includeZero === false ? [] : [0]);
+    var ticks = niceTicks(Math.min.apply(null, tickValues), Math.max.apply(null, tickValues), 4);
     var y0 = ticks[0], y1 = ticks[ticks.length - 1], pw = W - m.l - m.r, ph = H - m.t - m.b;
     function X(i) { return m.l + (i / n) * pw; }
     function Y(v) { return m.t + (1 - (v - y0) / (y1 - y0)) * ph; }
@@ -750,12 +751,12 @@
     ticks.forEach(function (v) {
       var y = Y(v);
       sv('line', { x1: m.l, x2: W - m.r, y1: y, y2: y, class: v === 0 ? 'zero' : 'gridl' }, svg);
-      sv('text', { x: m.l - 8, y: y + 4, 'text-anchor': 'end', class: 'tick' }, svg).textContent = tickLabel(v);
+      sv('text', { x: m.l - 8, y: y + 4, 'text-anchor': 'end', class: 'tick' }, svg).textContent = o.yLabel ? o.yLabel(v) : tickLabel(v);
     });
     var step = Math.max(1, Math.ceil(n / 6)), xt = [];
     for (var i = 0; i <= n; i += step) xt.push(i);
     if (xt[xt.length - 1] !== n && n - xt[xt.length - 1] >= step / 2) xt.push(n);
-    xt.forEach(function (i) { sv('text', { x: X(i), y: H - 8, 'text-anchor': i === 0 ? 'start' : i === n ? 'end' : 'middle', class: 'tick' }, svg).textContent = i; });
+    xt.forEach(function (i) { sv('text', { x: X(i), y: H - 8, 'text-anchor': i === 0 ? 'start' : i === n ? 'end' : 'middle', class: 'tick' }, svg).textContent = o.xLabel ? o.xLabel(i) : i; });
     var d = vals.map(function (v, i) { return (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(v).toFixed(1); }).join(' ');
     var edge = o.flip ? m.t : m.t + ph;
     sv('path', { d: d + ' L' + X(n).toFixed(1) + ' ' + edge + ' L' + X(0).toFixed(1) + ' ' + edge + ' Z', class: 'ar', fill: 'url(#' + o.gid + ')' }, svg);
@@ -763,7 +764,7 @@
     if (o.pointClass && n <= 40) for (var k = 1; k <= n; k++) sv('circle', { cx: X(k), cy: Y(vals[k]), r: 3.5, class: o.pointClass(k) }, svg);
     sv('circle', { cx: X(n), cy: Y(vals[n]), r: 6, class: 'dot-end' }, svg);
     var ey = Y(vals[n]);
-    sv('text', { x: X(n) - 12, y: ey - 12 < m.t - 4 ? ey + 22 : ey - 12, 'text-anchor': 'end', class: 'end-label' }, svg).textContent = signed(vals[n]);
+    sv('text', { x: X(n) - 12, y: ey - 12 < m.t - 4 ? ey + 22 : ey - 12, 'text-anchor': 'end', class: 'end-label' }, svg).textContent = o.endLabel || signed(vals[n]);
     var guide = sv('line', { x1: 0, x2: 0, y1: m.t, y2: m.t + ph, class: 'guide', visibility: 'hidden' }, svg), hd = sv('circle', { cx: 0, cy: 0, r: 5, class: 'hover-dot', visibility: 'hidden' }, svg);
     var overlay = sv('rect', { x: m.l, y: m.t, width: pw, height: ph, fill: 'transparent' }, svg), tip = h('div', { class: 'tip', hidden: true });
     function show(e) {
@@ -828,77 +829,111 @@
       !why && reasons ? h('p', { class: 'motivation-reasons', text: reasons }) : null,
       h('p', { class: 'motivation-footer', text: 'One difficult stretch does not define you. You can pause, review and return with a clearer plan.' }));
   }
+  function miniSpark(values, kind) {
+    var w = 180, hgt = 28, pad = 2, max = Math.max.apply(null, values.map(function(v){return Math.abs(v);}).concat([1]));
+    var points = values.map(function(v,i){ return (i/(Math.max(1,values.length-1))*(w-pad*2)+pad).toFixed(1)+','+(hgt-pad-(v/max)*(hgt-pad*2)).toFixed(1); }).join(' ');
+    var svg = sv('svg',{class:'metric-spark '+(kind||''),viewBox:'0 0 '+w+' '+hgt,'aria-hidden':'true'});
+    sv('polyline',{points:points,fill:'none',class:'spark-line'},svg);
+    return svg;
+  }
+  function ringMetric(value) {
+    var pctValue = Math.max(0,Math.min(1,value)), r=17, c=2*Math.PI*r;
+    var svg=sv('svg',{class:'win-ring',viewBox:'0 0 44 44','aria-hidden':'true'});
+    sv('circle',{cx:22,cy:22,r:r,class:'ring-track'},svg);
+    sv('circle',{cx:22,cy:22,r:r,class:'ring-value','stroke-dasharray':(c*pctValue).toFixed(1)+' '+c.toFixed(1),transform:'rotate(-90 22 22)'},svg);
+    return svg;
+  }
+  function accountEquityChart(a, startingBalance) {
+    var section=h('section',{class:'panel account-performance-card'});
+    var balance=Number(startingBalance)||0, running=[balance];
+    a.sorted.forEach(function(t){ running.push(running[running.length-1]+t.pnl); });
+    var chartWrap=h('div',{class:'account-chart-wrap'});
+    var activeRange='All';
+    var chartTitle=h('div',{class:'equity-heading'},h('div',null,h('h3',{text:'Equity curve'}),h('p',{text:'Account growth'})));
+    var range=h('div',{class:'equity-ranges','role':'group','aria-label':'Equity chart range'});
+    var chart=h('div',{class:'chart account-growth-chart'});
+    function renderRange(period) {
+      activeRange=period;
+      Array.prototype.forEach.call(range.children,function(btn){btn.classList.toggle('is-active',btn.getAttribute('data-range')===period);});
+      var cutoff=period==='All'?null:Date.now()-(period==='7D'?7:30)*86400000;
+      var first=0;
+      if(cutoff!==null) {
+        for(var j=0;j<a.sorted.length;j++){ if(new Date(a.sorted[j].date+'T23:59:59').getTime()>=cutoff){first=j;break;} first=j+1; }
+      }
+      var vals=running.slice(first);
+      var dates=[first===0?'Start':fmtDate(a.sorted[first-1].date)].concat(a.sorted.slice(first).map(function(t){return fmtDate(t.date);}));
+      if(vals.length<2) vals=[balance,balance],dates=['Start','Today'];
+      setTimeout(function(){
+        lineChart(chart,{
+          vals:vals,gid:'account-growth-fill',includeZero:false,
+          yLabel:function(v){return CUR+Math.round(v).toLocaleString('en-US');},
+          xLabel:function(i){return dates[i]||'';},
+          endLabel:CUR+fmt(vals[vals.length-1]),
+          aria:'Account growth, ending at '+CUR+fmt(vals[vals.length-1]),
+          empty:'Record trades to build your account growth chart.',
+          tip:function(i){return [{text:dates[i]||'Account balance'},{text:CUR+fmt(vals[i])}];}
+        });
+      },0);
+    }
+    ['7D','30D','All'].forEach(function(label){range.appendChild(h('button',{type:'button',class:'range-button'+(label==='All'?' is-active':''),'data-range':label,text:label,onclick:function(){renderRange(label);}}));});
+    chartTitle.appendChild(range);
+    chartWrap.appendChild(chartTitle);chartWrap.appendChild(chart);
+    section.appendChild(chartWrap);
+    renderRange('All');
+    return section;
+  }
   function viewDashboard(box) {
-    var a = analyze(state.trades);
-    var today = todayStr();
-    var todaysTrades = state.trades.filter(function (t) { return t.date === today; });
-    var todaysNet = todaysTrades.reduce(function (sum, t) { return sum + t.pnl; }, 0);
+    var a=analyze(state.trades), today=todayStr();
+    var todaysTrades=state.trades.filter(function(t){return t.date===today;});
+    var todaysNet=todaysTrades.reduce(function(sum,t){return sum+t.pnl;},0);
+    var account=state.activeAccount||{}, startingBalance=Number(account.starting_balance)||Number(state.settings.balance)||0;
+    var balance=startingBalance+a.total, bestTrade=null, worstTrade=null;
+    a.sorted.forEach(function(t){if(!bestTrade||t.pnl>bestTrade.pnl)bestTrade=t;if(!worstTrade||t.pnl<worstTrade.pnl)worstTrade=t;});
+    var hero=h('section',{class:'panel dashboard-hero-card'});
+    var heroTop=h('div',{class:'hero-metrics-row'},
+      h('div',{class:'hero-net'},h('p',{class:'hero-label',text:'Net P&L'}),h('strong',{class:'hero-net-value '+cls(a.total),text:a.n?signed(a.total):'—'}),h('div',{class:'hero-net-meta'},h('span',{text:a.n+' trades · '+(a.n?signed(a.expectancy):'—')+' avg'}),h('span',{class:'since-pill',text:startingBalance?pcts(a.total/startingBalance*100)+' since start':'Set starting balance'}))),
+      h('div',{class:'hero-account-balance'},h('span',{text:'Account balance'}),h('strong',{text:startingBalance?CUR+fmt(balance):'—'})));
+    hero.appendChild(heroTop);
+    var chart=accountEquityChart(a,startingBalance);
+    hero.appendChild(chart);
+    box.appendChild(hero);
 
-    /* Account overview leads the page, matching the intended dashboard hierarchy. */
-    if (state.activeAccount) {
-      var account = state.activeAccount, startBalance = Number(account.starting_balance) || 0;
-      var journalBalance = startBalance + a.total;
-      box.appendChild(h('section', { class: 'panel account-balance-summary' },
-        h('div', { class: 'panel-head' },
-          h('div', null, h('p', { class: 'eyebrow', text: 'ACTIVE TRADING ACCOUNT' }), h('h2', { text: account.account_name || 'Trading account' })),
-          h('span', { class: 'pill', text: String(account.account_type || 'live').toUpperCase() })),
-        h('div', { class: 'dashboard-today-metrics' },
-          h('div', null, h('span', { class: 'stat-label', text: 'Journal balance estimate' }), h('strong', { class: 'dashboard-today-value', text: CUR + fmt(journalBalance) })),
-          h('div', null, h('span', { class: 'stat-label', text: 'Starting balance' }), h('strong', { class: 'dashboard-today-value', text: CUR + fmt(startBalance) })),
-          h('div', null, h('span', { class: 'stat-label', text: 'Realized P&L logged' }), h('strong', { class: 'dashboard-today-value ' + cls(a.total), text: signed(a.total) }))),
-        h('p', { class: 'hint', style: 'margin:10px 0 0', text: 'Estimate based on the starting balance and trades recorded in PIPBOOK. It does not sync live broker equity or include unrecorded deposits, withdrawals or open positions.' })));
+    var stats=h('section',{class:'reference-stats-grid','aria-label':'Trading performance metrics'});
+    function metric(label,value,sub,extra,kind){
+      var card=h('article',{class:'metric-card '+(kind||'')},h('div',{class:'metric-card-heading'},h('span',{text:label}),extra||null),h('strong',{class:'metric-value '+(kind||''),text:value}),h('span',{class:'metric-sub',text:sub||''}));
+      return card;
     }
+    var tradesCard=metric('Trades',String(a.n),'trades total',null,'');
+    var winCard=metric('Win rate',a.n?pct(a.winRate):'—',a.n?a.wins+'W · '+a.losses+'L · '+a.be+'BE':'No trades yet',ringMetric(a.winRate),'win-metric');
+    var pfCard=metric('Profit factor',a.pf==null?'—':a.pf===Infinity?'∞':a.pf.toFixed(2),'Gross win / gross loss',miniSpark(a.sorted.map(function(t){return t.pnl;}),'spark-positive'),'');
+    var avgCard=metric('Avg R',a.rN?fmtR(a.avgR):'—',a.rN?'Over '+a.rN+' trades':'Needs R values',null,a.avgR>=0?'positive':'negative');
+    var ddPct=startingBalance&&a.maxDD?(a.maxDD/startingBalance*100):0;
+    var ddCard=metric('Max drawdown',a.n?(a.maxDD?MINUS+CUR+fmt(a.maxDD):CUR+'0.00'):'—',startingBalance&&a.maxDD?MINUS+ddPct.toFixed(1)+'% of account':'Peak to trough',miniSpark(a.dd,'spark-negative'),'negative');
+    var bestCard=metric('Best trade',bestTrade?signed(bestTrade.pnl):'—',bestTrade?bestTrade.asset+' · '+(bestTrade.side==='sell'?'Short':'Long'):'No trades yet',miniSpark(a.sorted.map(function(t){return t.pnl;}),'spark-positive'),'');
+    if(bestTrade&&worstTrade)bestCard.appendChild(h('span',{class:'best-worst-pill',text:'Worst: '+signed(worstTrade.pnl)}));
+    [tradesCard,winCard,pfCard,avgCard,ddCard,bestCard].forEach(function(c){stats.appendChild(c);});
+    box.appendChild(stats);
 
-    /* Performance tiles stay visible even for a new journal, with honest empty values. */
-    box.appendChild(statTiles(a));
-
-    var chart = h('section', { class: 'panel a-eq dashboard-equity-panel' },
-      h('div', { class: 'panel-head' },
-        h('div', null, h('p', { class: 'eyebrow', text: 'PERFORMANCE OVER TIME' }), h('h2', { text: 'Equity curve' })),
-        h('span', { class: 'sub', text: 'Cumulative P&L by trade number' })),
-      equityChart(a));
-    box.appendChild(chart);
-
-    var gp = goalsPanel(a); if (gp) box.appendChild(gp);
-    if (a.n) box.appendChild(scorePanel(a, computeScore(a)));
-
-    var activity = h('section', { class: 'panel dashboard-today' },
-      h('div', { class: 'dashboard-today-head' },
-        h('div', null, h('p', { class: 'eyebrow', text: 'YOUR DAY, AT A GLANCE' }), h('h2', { text: 'Today’s activity' }), h('p', { class: 'sub', text: fmtDate(today) })),
-        h('button', { class: 'btn btn-primary', type: 'button', text: '+ Add trade', onclick: function () { openTradeForm(null); } })),
-      h('div', { class: 'dashboard-today-metrics' },
-        h('div', null, h('span', { class: 'stat-label', text: 'Today’s P&L' }), h('strong', { class: 'dashboard-today-value ' + (todaysTrades.length ? cls(todaysNet) : ''), text: todaysTrades.length ? signed(todaysNet) : '—' })),
-        h('div', null, h('span', { class: 'stat-label', text: 'Trades logged' }), h('strong', { class: 'dashboard-today-value', text: String(todaysTrades.length) })),
-        h('div', null, h('span', { class: 'stat-label', text: 'Daily status' }), h('strong', { class: 'dashboard-today-status', text: todaysTrades.length ? 'Activity recorded' : 'Not started yet' }))));
+    if(a.n){
+      var ddPanel=h('section',{class:'panel drawdown-wide-card'},h('div',{class:'drawdown-wide-head'},h('span',{text:'Max drawdown'}),h('div',null,h('strong',{text:MINUS+CUR+fmt(a.maxDD)}),h('small',{text:startingBalance&&a.maxDD?MINUS+ddPct.toFixed(1)+'% of account':'Peak to trough'}))));
+      ddPanel.appendChild(miniSpark(a.dd,'spark-negative'));
+      box.appendChild(ddPanel);
+    }
+    var activity=h('section',{class:'panel dashboard-today reference-today'},
+      h('div',{class:'reference-today-head'},h('div',null,h('h3',{text:"Today's activity"}),h('span',{class:'today-icon',text:'▦'}))),
+      h('div',{class:'today-meta-line'},h('span',{class:'today-tag',text:'Your day, at a glance'}),h('span',{class:'sub',text:fmtDate(today)})),
+      h('div',{class:'reference-today-columns'},
+        h('div',null,h('span',{class:'stat-label',text:"Today's P&L"}),h('strong',{text:todaysTrades.length?signed(todaysNet):CUR+'0.00'}),h('small',{text:todaysTrades.length?'Activity recorded':'No trades yet'})),
+        h('div',null,h('span',{class:'stat-label',text:'Trades today'}),h('strong',{text:String(todaysTrades.length)}),h('small',{text:todaysTrades.length?'Trades logged today':'Log your next trade'}))),
+      h('button',{class:'reference-log-trade',type:'button',onclick:function(){openTradeForm(null);}},h('span',{text:'⊕  Log trade'}),h('span',{text:'→'})));
     box.appendChild(activity);
-
-    if (!a.n) {
-      box.appendChild(h('section', { class: 'panel hero-empty pipbook-empty' },
-        h('p', { class: 'eyebrow', text: 'A CLEAR START' }),
-        h('h2', { text: 'Your journal starts with one trade.' }),
-        h('p', { text: 'Record your first trade to begin building a personal history of your decisions, results and lessons. Your dashboard will grow as your journal does.' }),
-        h('button', { class: 'btn btn-primary', type: 'button', text: 'Record your first trade', onclick: function () { openTradeForm(null); } })));
-    } else {
-      var recent = h('ul', { class: 'recent' });
-      a.sorted.slice(-6).reverse().forEach(function (t) {
-        recent.appendChild(h('li', null,
-          h('div', null,
-            h('div', { class: 'asset' }, h('strong', { text: t.asset }), h('span', { class: 'pill', text: t.side === 'sell' ? 'Sell' : 'Buy' }), planPill(t)),
-            h('div', { class: 'm', text: fmtDate(t.date) + (t.playbook ? ' · ' + pbName(t.playbook) : '') })),
-          h('div', { class: 'p ' + cls(t.pnl), text: signed(t.pnl) + (t.r != null ? ' · ' + fmtR(t.r) : '') })));
-      });
-      var disclosure = h('details', { class: 'recent-trades-disclosure' },
-        h('summary', null,
-          h('span', { class: 'recent-summary-copy' },
-            h('strong', { text: 'Recent trades' }),
-            h('span', { class: 'sub', text: 'Latest ' + Math.min(6, a.n) + ' of ' + a.n + ' recorded trades' })),
-          h('span', { class: 'recent-summary-action', text: 'View recent' })),
-        h('div', { class: 'recent-trades-content' },
-          h('div', { class: 'recent-trades-toolbar' }, h('span', { class: 'sub', text: 'Your latest journal entries' }), h('a', { href: '#trades', text: 'Open trade log' })),
-          recent));
-      box.appendChild(h('section', { class: 'panel a-recent recent-trades-panel' }, disclosure));
+    if(a.n){
+      var recent=h('ul',{class:'recent'});
+      a.sorted.slice(-6).reverse().forEach(function(t){recent.appendChild(h('li',null,h('div',null,h('div',{class:'asset'},h('strong',{text:t.asset}),h('span',{class:'pill',text:t.side==='sell'?'Sell':'Buy'}),planPill(t)),h('div',{class:'m',text:fmtDate(t.date)})),h('div',{class:'p '+cls(t.pnl),text:signed(t.pnl)+(t.r!=null?' · '+fmtR(t.r):'')}));});
+      var disclosure=h('details',{class:'recent-trades-disclosure'},h('summary',null,h('strong',{text:'Recent trades'}),h('span',{class:'recent-summary-action',text:'View recent'})),h('div',{class:'recent-trades-content'},h('a',{href:'#trades',text:'Open trade log'}),recent));
+      box.appendChild(h('section',{class:'panel recent-trades-panel'},disclosure));
     }
-    var reminder = motivationReminderPanel(); if (reminder) box.appendChild(reminder);
+    var reminder=motivationReminderPanel();if(reminder)box.appendChild(reminder);
   }
 
   function scorePanel(a, sc) {

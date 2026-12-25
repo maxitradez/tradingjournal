@@ -833,6 +833,35 @@
     var today = todayStr();
     var todaysTrades = state.trades.filter(function (t) { return t.date === today; });
     var todaysNet = todaysTrades.reduce(function (sum, t) { return sum + t.pnl; }, 0);
+
+    /* Account overview leads the page, matching the intended dashboard hierarchy. */
+    if (state.activeAccount) {
+      var account = state.activeAccount, startBalance = Number(account.starting_balance) || 0;
+      var journalBalance = startBalance + a.total;
+      box.appendChild(h('section', { class: 'panel account-balance-summary' },
+        h('div', { class: 'panel-head' },
+          h('div', null, h('p', { class: 'eyebrow', text: 'ACTIVE TRADING ACCOUNT' }), h('h2', { text: account.account_name || 'Trading account' })),
+          h('span', { class: 'pill', text: String(account.account_type || 'live').toUpperCase() })),
+        h('div', { class: 'dashboard-today-metrics' },
+          h('div', null, h('span', { class: 'stat-label', text: 'Journal balance estimate' }), h('strong', { class: 'dashboard-today-value', text: CUR + fmt(journalBalance) })),
+          h('div', null, h('span', { class: 'stat-label', text: 'Starting balance' }), h('strong', { class: 'dashboard-today-value', text: CUR + fmt(startBalance) })),
+          h('div', null, h('span', { class: 'stat-label', text: 'Realized P&L logged' }), h('strong', { class: 'dashboard-today-value ' + cls(a.total), text: signed(a.total) }))),
+        h('p', { class: 'hint', style: 'margin:10px 0 0', text: 'Estimate based on the starting balance and trades recorded in PIPBOOK. It does not sync live broker equity or include unrecorded deposits, withdrawals or open positions.' })));
+    }
+
+    /* Performance tiles stay visible even for a new journal, with honest empty values. */
+    box.appendChild(statTiles(a));
+
+    var chart = h('section', { class: 'panel a-eq dashboard-equity-panel' },
+      h('div', { class: 'panel-head' },
+        h('div', null, h('p', { class: 'eyebrow', text: 'PERFORMANCE OVER TIME' }), h('h2', { text: 'Equity curve' })),
+        h('span', { class: 'sub', text: 'Cumulative P&L by trade number' })),
+      equityChart(a));
+    box.appendChild(chart);
+
+    var gp = goalsPanel(a); if (gp) box.appendChild(gp);
+    if (a.n) box.appendChild(scorePanel(a, computeScore(a)));
+
     var activity = h('section', { class: 'panel dashboard-today' },
       h('div', { class: 'dashboard-today-head' },
         h('div', null, h('p', { class: 'eyebrow', text: 'YOUR DAY, AT A GLANCE' }), h('h2', { text: 'Today’s activity' }), h('p', { class: 'sub', text: fmtDate(today) })),
@@ -842,43 +871,36 @@
         h('div', null, h('span', { class: 'stat-label', text: 'Trades logged' }), h('strong', { class: 'dashboard-today-value', text: String(todaysTrades.length) })),
         h('div', null, h('span', { class: 'stat-label', text: 'Daily status' }), h('strong', { class: 'dashboard-today-status', text: todaysTrades.length ? 'Activity recorded' : 'Not started yet' }))));
     box.appendChild(activity);
-    if (state.activeAccount) {
-      var account = state.activeAccount, startBalance = Number(account.starting_balance) || 0;
-      var journalBalance = startBalance + a.total;
-      var summary = h('section', { class: 'panel account-balance-summary' },
-        h('div', { class: 'panel-head' },
-          h('div', null, h('p', { class: 'eyebrow', text: 'ACTIVE TRADING ACCOUNT' }), h('h2', { text: account.account_name || 'Trading account' })),
-          h('span', { class: 'pill', text: String(account.account_type || 'live').toUpperCase() })),
-        h('div', { class: 'dashboard-today-metrics' },
-          h('div', null, h('span', { class: 'stat-label', text: 'Journal balance estimate' }), h('strong', { class: 'dashboard-today-value', text: CUR + fmt(journalBalance) })),
-          h('div', null, h('span', { class: 'stat-label', text: 'Starting balance' }), h('strong', { class: 'dashboard-today-value', text: CUR + fmt(startBalance) })),
-          h('div', null, h('span', { class: 'stat-label', text: 'Realized P&L logged' }), h('strong', { class: 'dashboard-today-value ' + cls(a.total), text: signed(a.total) }))),
-        h('p', { class: 'hint', style: 'margin:10px 0 0', text: 'Estimate based on the starting balance and trades recorded in PIPBOOK. It does not sync live broker equity or include unrecorded deposits, withdrawals or open positions.' }));
-      box.appendChild(summary);
-    }
-    var reminder = motivationReminderPanel(); if (reminder) box.appendChild(reminder);
+
     if (!a.n) {
       box.appendChild(h('section', { class: 'panel hero-empty pipbook-empty' },
         h('p', { class: 'eyebrow', text: 'A CLEAR START' }),
         h('h2', { text: 'Your journal starts with one trade.' }),
         h('p', { text: 'Record your first trade to begin building a personal history of your decisions, results and lessons. Your dashboard will grow as your journal does.' }),
         h('button', { class: 'btn btn-primary', type: 'button', text: 'Record your first trade', onclick: function () { openTradeForm(null); } })));
-      return;
+    } else {
+      var recent = h('ul', { class: 'recent' });
+      a.sorted.slice(-6).reverse().forEach(function (t) {
+        recent.appendChild(h('li', null,
+          h('div', null,
+            h('div', { class: 'asset' }, h('strong', { text: t.asset }), h('span', { class: 'pill', text: t.side === 'sell' ? 'Sell' : 'Buy' }), planPill(t)),
+            h('div', { class: 'm', text: fmtDate(t.date) + (t.playbook ? ' · ' + pbName(t.playbook) : '') })),
+          h('div', { class: 'p ' + cls(t.pnl), text: signed(t.pnl) + (t.r != null ? ' · ' + fmtR(t.r) : '') })));
+      });
+      var disclosure = h('details', { class: 'recent-trades-disclosure' },
+        h('summary', null,
+          h('span', { class: 'recent-summary-copy' },
+            h('strong', { text: 'Recent trades' }),
+            h('span', { class: 'sub', text: 'Latest ' + Math.min(6, a.n) + ' of ' + a.n + ' recorded trades' })),
+          h('span', { class: 'recent-summary-action', text: 'View recent' })),
+        h('div', { class: 'recent-trades-content' },
+          h('div', { class: 'recent-trades-toolbar' }, h('span', { class: 'sub', text: 'Your latest journal entries' }), h('a', { href: '#trades', text: 'Open trade log' })),
+          recent));
+      box.appendChild(h('section', { class: 'panel a-recent recent-trades-panel' }, disclosure));
     }
-    box.appendChild(statTiles(a));
-    var gp = goalsPanel(a); if (gp) box.appendChild(gp);
-    var sc = computeScore(a), grid = h('div', { class: 'grid g-dash' });
-    grid.appendChild(h('section', { class: 'panel a-eq' }, h('div', { class: 'panel-head' }, h('h2', { text: 'Equity curve' }), h('span', { class: 'sub', text: 'Cumulative P&L by trade number' })), equityChart(a)));
-    grid.appendChild(scorePanel(a, sc));
-    var recent = h('ul', { class: 'recent' });
-    a.sorted.slice(-6).reverse().forEach(function (t) {
-      recent.appendChild(h('li', null,
-        h('div', null, h('div', { class: 'asset' }, h('strong', { text: t.asset }), h('span', { class: 'pill', text: t.side === 'sell' ? 'Sell' : 'Buy' }), planPill(t)), h('div', { class: 'm', text: fmtDate(t.date) + (t.playbook ? ' · ' + pbName(t.playbook) : '') })),
-        h('div', { class: 'p ' + cls(t.pnl), text: signed(t.pnl) + (t.r != null ? ' · ' + fmtR(t.r) : '') })));
-    });
-    grid.appendChild(h('section', { class: 'panel a-recent' }, h('div', { class: 'panel-head' }, h('h2', { text: 'Recent trades' }), h('a', { class: 'sub', href: '#trades', text: 'View all' })), recent));
-    box.appendChild(grid);
+    var reminder = motivationReminderPanel(); if (reminder) box.appendChild(reminder);
   }
+
   function scorePanel(a, sc) {
     var p = h('section', { class: 'panel a-score' }, h('div', { class: 'panel-head' }, h('h2', { text: 'Journal score' }), h('span', { class: 'sub', text: 'Open formula, no black box' })));
     if (!sc) { p.appendChild(h('p', { class: 'empty', text: 'Log ' + (5 - a.n) + ' more ' + (5 - a.n === 1 ? 'trade' : 'trades') + ' to unlock your score. It needs 5 trades to mean anything.' })); return p; }

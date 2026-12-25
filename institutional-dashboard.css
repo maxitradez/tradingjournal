@@ -46,7 +46,7 @@ html body .wrap .app-current-date {grid-area:date;margin:0;color:#7B8494;font:60
 html body .wrap .app-greeting-title {grid-area:title;margin:0;color:#F2F4F7;font:650 24px/1.15 Inter,sans-serif;letter-spacing:-.04em}
 html body .wrap .app-greeting-subtitle,html body .wrap .app-header-status {display:none!important}
 .dashboard-plan-pill {grid-area:plan;justify-self:end;display:inline-flex;align-items:center;gap:6px;padding:7px 10px;border-radius:99px;background:rgba(16,185,129,.12);color:#10B981;font:600 11px/1 Inter,sans-serif;white-space:nowrap}
-.dashboard-plan-pill:before {content:"✓";font-size:12px}
+.dashboard-plan-pill svg {width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:0 0 14px}
 html body .wrap .workspace-topbar {display:none!important}
 html body .wrap > .nav {border:0;background:transparent}
 html body .wrap > .nav a {color:#7B8494}

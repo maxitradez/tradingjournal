@@ -1790,6 +1790,7 @@
   var RENDER = { dashboard: viewDashboard, calendar: viewCalendar, trades: viewTrades, playbooks: viewPlaybooks, reports: viewReports, insights: viewInsights, settings: viewSettings, profile: function (box) { if (window.MaxiProfileUI) window.MaxiProfileUI.render(box); else box.textContent = 'Profile is loading…'; } };
   function renderView() {
     document.body.classList.toggle('dashboard-active', state.view === 'dashboard');
+    Array.prototype.forEach.call(document.querySelectorAll('.mobile-bottom-nav a'), function(link){var target=(link.getAttribute('href')||'').replace('#','');link.classList.toggle('is-active',target===state.view||(target==='insights'&&state.view==='profile'));});
     var box = $('v-' + state.view), accountPanel = document.getElementById('account-workspace');
     if (state.view === 'dashboard' && accountPanel) accountPanel.remove();
     box.textContent = ''; RENDER[state.view](box);

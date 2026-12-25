@@ -752,13 +752,14 @@
     if (n < 1) { box.appendChild(h('p', { class: 'empty', text: o.empty })); return; }
     var W = Math.max(260, Math.floor(box.clientWidth) || 600), H = 250, m = { t: 22, r: 18, b: 30, l: 58 };
     var tickValues = vals.concat(o.includeZero === false ? [] : [0]);
-    var ticks = niceTicks(Math.min.apply(null, tickValues), Math.max.apply(null, tickValues), 4);
+    var ticks = niceTicks(Math.min.apply(null, tickValues), Math.max.apply(null, tickValues), 3);
+    if (ticks.length > 4) { var ySampled = []; for (var ys = 0; ys < 4; ys++) { var yTick = ticks[Math.round(ys * (ticks.length - 1) / 3)]; if (ySampled.indexOf(yTick) < 0) ySampled.push(yTick); } ticks = ySampled; }
     var y0 = ticks[0], y1 = ticks[ticks.length - 1], pw = W - m.l - m.r, ph = H - m.t - m.b;
     function X(i) { return m.l + (i / n) * pw; }
     function Y(v) { return m.t + (1 - (v - y0) / (y1 - y0)) * ph; }
     var svg = sv('svg', { width: W, height: H, viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': o.aria }), defs = sv('defs', {}, svg), g = sv('linearGradient', { id: o.gid, x1: '0', y1: '0', x2: '0', y2: '1' }, defs);
-    sv('stop', { offset: '0', style: 'stop-color:var(--accent);stop-opacity:' + (o.flip ? '0' : '.38') }, g);
-    sv('stop', { offset: '1', style: 'stop-color:var(--accent);stop-opacity:' + (o.flip ? '.38' : '0') }, g);
+    sv('stop', { offset: '0', style: 'stop-color:#10B981;stop-opacity:' + (o.flip ? '0' : '.24') }, g);
+    sv('stop', { offset: '1', style: 'stop-color:#10B981;stop-opacity:' + (o.flip ? '.24' : '0') }, g);
     ticks.forEach(function (v) {
       var y = Y(v);
       sv('line', { x1: m.l, x2: W - m.r, y1: y, y2: y, class: v === 0 ? 'zero' : 'gridl' }, svg);
@@ -766,7 +767,7 @@
     });
     var xt = Array.isArray(o.xTicks) ? o.xTicks.slice() : [];
     if (!Array.isArray(o.xTicks)) {
-      var labelCount = Math.min(5, n + 1);
+      var labelCount = Math.min(3, n + 1);
       for (var tick = 0; tick < labelCount; tick++) {
         var tickIndex = labelCount === 1 ? 0 : Math.round(tick * n / (labelCount - 1));
         if (xt.indexOf(tickIndex) < 0) xt.push(tickIndex);
@@ -779,8 +780,6 @@
     sv('path', { d: d, class: 'ln' }, svg);
     if (o.pointClass && n <= 40) for (var k = 1; k <= n; k++) sv('circle', { cx: X(k), cy: Y(vals[k]), r: 3.5, class: o.pointClass(k) }, svg);
     sv('circle', { cx: X(n), cy: Y(vals[n]), r: 6, class: 'dot-end' }, svg);
-    var ey = Y(vals[n]);
-    sv('text', { x: X(n) - 12, y: ey - 12 < m.t - 4 ? ey + 22 : ey - 12, 'text-anchor': 'end', class: 'end-label' }, svg).textContent = o.endLabel || signed(vals[n]);
     var guide = sv('line', { x1: 0, x2: 0, y1: m.t, y2: m.t + ph, class: 'guide', visibility: 'hidden' }, svg), hd = sv('circle', { cx: 0, cy: 0, r: 5, class: 'hover-dot', visibility: 'hidden' }, svg);
     var overlay = sv('rect', { x: m.l, y: m.t, width: pw, height: ph, fill: 'transparent' }, svg), tip = h('div', { class: 'tip', hidden: true });
     function show(e) {
@@ -792,8 +791,9 @@
       tip.hidden = false;
       var tw = tip.offsetWidth || 140;
       tip.style.left = (x + 14 + tw > W ? Math.max(0, x - 14 - tw) : x + 14) + 'px';
+      if (o.onHover) o.onHover(i);
     }
-    function hide() { guide.setAttribute('visibility', 'hidden'); hd.setAttribute('visibility', 'hidden'); tip.hidden = true; }
+    function hide() { guide.setAttribute('visibility', 'hidden'); hd.setAttribute('visibility', 'hidden'); tip.hidden = true; if (o.onLeave) o.onLeave(); }
     overlay.addEventListener('pointermove', show); overlay.addEventListener('pointerdown', show); overlay.addEventListener('pointerleave', hide);
     box.appendChild(svg); box.appendChild(tip);
   }
@@ -860,14 +860,15 @@
     sv('circle',{cx:22,cy:22,r:r,class:'ring-value','stroke-dasharray':(c*pctValue).toFixed(1)+' '+c.toFixed(1),transform:'rotate(-90 22 22)'},svg);
     return svg;
   }
-  function accountEquityChart(a, startingBalance) {
-    var section=h('section',{class:'panel account-performance-card'});
+  function accountEquityChart(a, startingBalance, onPoint, onLeave) {
+    var section=h('div',{class:'hero-chart-area'});
     var balance=Number(startingBalance)||0, running=[balance];
     a.sorted.forEach(function(t){ running.push(running[running.length-1]+t.pnl); });
-    var chartWrap=h('div',{class:'account-chart-wrap'});
     var activeRange='All';
-    var chartTitle=h('div',{class:'equity-heading'},h('div',null,h('h3',{text:'Equity curve'}),h('p',{text:'Account growth'})));
-    var range=h('div',{class:'equity-ranges','role':'group','aria-label':'Equity chart range'});
+    var chartTitle=h('div',{class:'equity-heading'},
+      h('h3',{text:'Equity curve'}),
+      h('div',{class:'equity-ranges','role':'group','aria-label':'Equity chart range'}));
+    var range=chartTitle.querySelector('.equity-ranges');
     var chart=h('div',{class:'chart account-growth-chart'});
     function renderRange(period) {
       activeRange=period;
@@ -879,30 +880,30 @@
       }
       var vals=running.slice(first);
       var dates=[first===0?'Start':fmtDate(a.sorted[first-1].date)].concat(a.sorted.slice(first).map(function(t){return fmtDate(t.date);}));
-      if(vals.length<2) vals=[balance,balance],dates=['Start','Today'];
-      var xTicks=[0];
-      for(var dateIndex=1;dateIndex<dates.length;dateIndex++){if(dates[dateIndex]!==dates[dateIndex-1])xTicks.push(dateIndex);}
-      if(xTicks[xTicks.length-1]!==dates.length-1)xTicks.push(dates.length-1);
-      if(xTicks.length>5){var sampledTicks=[];for(var sampleIndex=0;sampleIndex<5;sampleIndex++){var sampledTick=xTicks[Math.round(sampleIndex*(xTicks.length-1)/4)];if(sampledTicks.indexOf(sampledTick)<0)sampledTicks.push(sampledTick);}xTicks=sampledTicks;}
+      if(vals.length<2) { vals=[balance,balance]; dates=['Start','Today']; first=0; }
+      var n=vals.length-1, xTicks=[0];
+      if(n>1) xTicks.push(Math.round(n/2));
+      if(n>0) xTicks.push(n);
+      xTicks=xTicks.filter(function(v,i,arr){return arr.indexOf(v)===i;});
       setTimeout(function(){
         lineChart(chart,{
           vals:vals,xTicks:xTicks,gid:'account-growth-fill',includeZero:false,
           yLabel:function(v){return CUR+Math.round(v).toLocaleString('en-US');},
           xLabel:function(i){return dates[i]||'';},
-          endLabel:CUR+fmt(vals[vals.length-1]),
-          aria:'Account growth, ending at '+CUR+fmt(vals[vals.length-1]),
-          empty:'Record trades to build your account growth chart.',
-          tip:function(i){return [{text:dates[i]||'Account balance'},{text:CUR+fmt(vals[i])}];}
+          aria:'Account equity curve ending at '+CUR+fmt(vals[vals.length-1]),
+          empty:'Record trades to build your account equity curve.',
+          tip:function(i){return [{text:dates[i]||'Account balance'},{text:'Balance '+CUR+fmt(vals[i])}];},
+          onHover:function(i){if(onPoint)onPoint({balance:vals[i],pnl:vals[i]-balance,date:dates[i]||'Latest close'});},
+          onLeave:function(){if(onLeave)onLeave();}
         });
       },0);
     }
     ['7D','30D','All'].forEach(function(label){range.appendChild(h('button',{type:'button',class:'range-button'+(label==='All'?' is-active':''),'data-range':label,text:label,onclick:function(){renderRange(label);}}));});
-    chartTitle.appendChild(range);
-    chartWrap.appendChild(chartTitle);chartWrap.appendChild(chart);
-    section.appendChild(chartWrap);
+    section.appendChild(chartTitle);section.appendChild(chart);
     renderRange('All');
     return section;
   }
+
   function viewDashboard(box) {
     var a=analyze(state.trades), today=todayStr();
     var todaysTrades=state.trades.filter(function(t){return t.date===today;});
@@ -910,55 +911,147 @@
     var account=state.activeAccount||{}, startingBalance=Number(account.starting_balance)||Number(state.settings.balance)||0;
     var balance=startingBalance+a.total, bestTrade=null, worstTrade=null;
     a.sorted.forEach(function(t){if(!bestTrade||t.pnl>bestTrade.pnl)bestTrade=t;if(!worstTrade||t.pnl<worstTrade.pnl)worstTrade=t;});
+    var missingRiskTrades=a.sorted.filter(function(t){return !t.sl || t.r==null;});
+    var greeting=document.querySelector('.app-greeting');
+    if(greeting){
+      var oldPill=greeting.querySelector('.dashboard-plan-pill');if(oldPill)oldPill.remove();
+      greeting.appendChild(h('span',{class:'dashboard-plan-pill',text:a.n?pct(a.followed/a.n)+' plan kept':'Plan data pending'}));
+    }
+
     var hero=h('section',{class:'panel dashboard-hero-card'});
+    var netValue=h('strong',{class:'hero-net-value '+cls(a.total),text:a.n?signed(a.total):'—'});
+    var netChange=h('span',{class:'hero-change-pill',text:startingBalance?pcts(a.total/startingBalance*100):'—'});
+    var balanceValue=h('strong',{class:'hero-balance-value',text:startingBalance?CUR+fmt(balance):'—'});
+    var balanceDate=h('span',{class:'hero-balance-date',text:'Latest close'});
     var heroTop=h('div',{class:'hero-metrics-row'},
-      h('div',{class:'hero-net'},h('p',{class:'hero-label',text:'Net P&L'}),h('strong',{class:'hero-net-value '+cls(a.total),text:a.n?signed(a.total):'—'}),h('div',{class:'hero-net-meta'},h('span',{text:a.n+' trades · '+(a.n?signed(a.expectancy):'—')+' avg'}),h('span',{class:'since-pill',text:startingBalance?pcts(a.total/startingBalance*100)+' since start':'Set starting balance'}),h('span',{class:'plan-kept-pill',text:a.n?pct(a.followed/a.n)+' plan kept · '+(a.n-a.followed)+' broken':'Plan kept —'}))),
-      h('div',{class:'hero-account-balance'},h('span',{text:'Account balance'}),h('strong',{text:startingBalance?CUR+fmt(balance):'—'})));
+      h('div',{class:'hero-net'},
+        h('p',{class:'hero-label',text:'NET P&L'}),
+        h('div',{class:'hero-net-line'},netValue,netChange),
+        h('div',{class:'hero-net-meta',text:a.n?a.n+' trades · '+signed(a.expectancy)+' avg per trade':'No trades recorded yet'}),
+      ),
+      h('div',{class:'hero-account-balance'},
+        h('span',{class:'hero-label',text:'BALANCE'}),
+        balanceValue,balanceDate
+      )
+    );
     hero.appendChild(heroTop);
-    var chart=accountEquityChart(a,startingBalance);
+    var chart=accountEquityChart(a,startingBalance,function(point){
+      balanceValue.textContent=startingBalance?CUR+fmt(point.balance):'—';
+      balanceDate.textContent=point.date;
+      netValue.textContent=a.n?signed(point.pnl):'—';
+      netValue.className='hero-net-value '+cls(point.pnl);
+      netChange.textContent=startingBalance?pcts(point.pnl/startingBalance*100):'—';
+    },function(){
+      balanceValue.textContent=startingBalance?CUR+fmt(balance):'—';
+      balanceDate.textContent='Latest close';
+      netValue.textContent=a.n?signed(a.total):'—';
+      netValue.className='hero-net-value '+cls(a.total);
+      netChange.textContent=startingBalance?pcts(a.total/startingBalance*100):'—';
+    });
     hero.appendChild(chart);
     box.appendChild(hero);
 
+    if(account.account_type==='prop'){
+      var rules=account.prop_rules||{};
+      var target=Number(rules.profitTarget)||0;
+      var ddLimit=Number(rules.maxDrawdownAmount)||0;
+      if(!ddLimit && Number(rules.maxDrawdownPercent)>0 && startingBalance>0)ddLimit=startingBalance*Number(rules.maxDrawdownPercent)/100;
+      var profitUsed=Math.max(0,a.total), profitPct=target?clamp01(profitUsed/target):0;
+      var ddPct=ddLimit?clamp01(a.maxDD/ddLimit):0, ddBuffer=ddLimit?Math.max(0,ddLimit-a.maxDD):null;
+      function guardrail(label,pctLabel,value,amount,kind){
+        var item=h('div',{class:'guardrail-item '+kind},
+          h('div',{class:'guardrail-top'},h('span',{text:label}),h('strong',{text:pctLabel})),
+          h('div',{class:'guardrail-track'},h('span',{style:'width:'+Math.round(amount*100)+'%'})),
+          h('p',{text:value}));
+        return item;
+      }
+      var guardrails=h('section',{class:'panel guardrails-card'},
+        guardrail('Profit target',target?pct(profitPct):'Not set',target?signed(profitUsed)+' of '+CUR+fmt(target)+' goal':'Set a target in Prop rules',profitPct,'profit'),
+        guardrail('Max DD used',ddLimit?pct(ddPct):'Not set',ddLimit?CUR+fmt(ddBuffer)+' buffer left':'Set an overall DD limit in Prop rules',ddPct,'drawdown'),
+        h('button',{type:'button',class:'guardrail-edit',text:'Edit account limits',onclick:function(){openAccountRulesDialog();}}));
+      box.appendChild(guardrails);
+    }
+
     var stats=h('section',{class:'reference-stats-grid','aria-label':'Trading performance metrics'});
     function metric(label,value,sub,extra,kind){
-      var card=h('article',{class:'metric-card '+(kind||'')},h('div',{class:'metric-card-heading'},h('span',{text:label}),extra||null),h('strong',{class:'metric-value '+(kind||''),text:value}),h('span',{class:'metric-sub',text:sub||''}));
-      return card;
+      return h('article',{class:'metric-card '+(kind||'')},
+        h('div',{class:'metric-card-heading'},h('span',{text:label}),extra||null),
+        h('strong',{class:'metric-value '+(kind||''),text:value}),
+        h('span',{class:'metric-sub',text:sub||''}));
     }
-    var tradesCard=metric('Trades',String(a.n),'trades total',null,'');
-    var winCard=metric('Win rate',a.n?pct(a.winRate):'—',a.n?a.wins+'W · '+a.losses+'L · '+a.be+'BE':'No trades yet',ringMetric(a.winRate),'win-metric');
-    var pfCard=metric('Profit factor',a.pf==null?'—':a.pf===Infinity?'∞':a.pf.toFixed(2),'Gross win / gross loss',miniSpark(a.sorted.map(function(t){return t.pnl;}),'spark-positive'),'');
-    var avgCard=metric('Avg R',a.rN?fmtR(a.avgR):'—',a.rN?'Over '+a.rN+' trades':'Needs R values',null,a.avgR>=0?'positive':'negative');
-    var ddPct=startingBalance&&a.maxDD?maxDrawdownPercent(a,startingBalance):0;
-    var ddCard=metric('Max drawdown',a.n?(a.maxDD?MINUS+CUR+fmt(a.maxDD):CUR+'0.00'):'—',startingBalance&&a.maxDD?MINUS+ddPct.toFixed(1)+'% from peak':'Peak to trough',miniSpark(a.dd,'spark-negative'),'negative');
-    var bestCard=metric('Best trade',bestTrade?signed(bestTrade.pnl):'—',bestTrade?bestTrade.asset+' · '+(bestTrade.side==='sell'?'Short':'Long'):'No trades yet',miniSpark(a.sorted.map(function(t){return t.pnl;}),'spark-positive'),'');
-    if(bestTrade&&worstTrade)bestCard.appendChild(h('span',{class:'best-worst-pill',text:'Worst: '+signed(worstTrade.pnl)}));
-    [tradesCard,winCard,pfCard,avgCard,ddCard,bestCard].forEach(function(c){stats.appendChild(c);});
+    var winBar=h('div',{class:'metric-segment-bar'},
+      h('span',{class:'win-segment',style:'width:'+(a.n?pct(a.wins/a.n):'0%')}),
+      h('span',{class:'loss-segment',style:'width:'+(a.n?pct(a.losses/a.n):'0%')}));
+    var winCard=metric('Win rate',a.n?pct(a.winRate):'—',a.n?a.wins+'W · '+a.losses+'L · '+a.be+'BE':'No trades yet',
+      h('span',{class:'metric-corner-note',text:a.n?a.n+' total':'0 total'}),'win-metric');
+    winCard.appendChild(winBar);
+    var pfValue=a.pf==null?'—':a.pf===Infinity?'∞':a.pf.toFixed(2);
+    var pfStatus=a.pf>=2?'Strong':a.pf>=1.3?'Solid':'Developing';
+    var pfCard=metric('Profit factor',pfValue,'Gross win / gross loss',
+      h('span',{class:'metric-status '+(a.pf>=2?'is-strong':'') ,text:pfStatus}),'');
+    var bestAbs=bestTrade?Math.max(0,bestTrade.pnl):0,worstAbs=worstTrade?Math.abs(Math.min(0,worstTrade.pnl)):0;
+    var compareTotal=bestAbs+worstAbs||1;
+    var bestWorst=metric('Best / worst','',bestTrade?bestTrade.asset+' · '+(bestTrade.side==='sell'?'Short':'Long'):'No trades yet',null,'best-worst-card');
+    bestWorst.querySelector('.metric-value').remove();
+    var compareValues=h('div',{class:'best-worst-values'},
+      h('strong',{class:'positive-value',text:bestTrade?signed(bestTrade.pnl):'—'}),
+      h('strong',{class:'negative-value',text:worstTrade?signed(worstTrade.pnl):'—'}));
+    var compareBar=h('div',{class:'best-worst-bar'},
+      h('span',{class:'win-segment',style:'width:'+(bestAbs/compareTotal*100)+'%'}),
+      h('span',{class:'loss-segment',style:'width:'+(worstAbs/compareTotal*100)+'%'}));
+    bestWorst.insertBefore(compareValues,bestWorst.querySelector('.metric-sub'));
+    bestWorst.insertBefore(compareBar,bestWorst.querySelector('.metric-sub'));
+    var ddPctValue=startingBalance&&a.maxDD?maxDrawdownPercent(a,startingBalance):0;
+    var ddSafe=!a.maxDD || (ddLimit?ddPct<50:ddPctValue<2);
+    var ddCard=metric('Max DD',a.n?(a.maxDD?MINUS+CUR+fmt(a.maxDD):CUR+'0.00'):'—',
+      startingBalance&&a.maxDD?MINUS+ddPctValue.toFixed(1)+'% from equity peak':'From equity peak',
+      h('span',{class:'metric-status '+(ddSafe?'is-strong':'is-caution'),text:ddSafe?'Safe':'Monitor'}),'negative');
+    [winCard,pfCard,bestWorst,ddCard].forEach(function(card){stats.appendChild(card);});
     box.appendChild(stats);
+
+    var avgCard=h('section',{class:'panel avg-r-card'},
+      h('span',{class:'avg-r-icon',text:'R'}),
+      h('div',{class:'avg-r-copy'},
+        h('span',{class:'metric-label',text:'AVG R'}),
+        h('strong',{class:'avg-r-value',text:a.rN?fmtR(a.avgR):'—'}),
+        h('span',{class:'metric-sub',text:a.rN?'Based on '+a.rN+' logged '+(a.rN===1?'trade':'trades'):'No R-multiple data yet'})));
+    if(missingRiskTrades.length){
+      avgCard.appendChild(h('span',{class:'avg-r-missing',text:'· '+missingRiskTrades.length+' missing SL'}));
+      avgCard.appendChild(h('button',{type:'button',class:'log-sl-button',text:'Log SL',onclick:function(){openTradeForm(missingRiskTrades[missingRiskTrades.length-1]);}}));
+    }
+    box.appendChild(avgCard);
 
     if(a.n){
       var recentRows=a.sorted.slice(-6).reverse();
       function recentRow(t){
-        return h('li',null,
-          h('div',null,h('div',{class:'asset'},h('strong',{text:t.asset}),h('span',{class:'pill',text:t.side==='sell'?'Sell':'Buy'}),planPill(t)),h('div',{class:'m',text:fmtDate(t.date)})),
-          h('div',{class:'p '+cls(t.pnl),text:signed(t.pnl)+(t.r!=null?' · '+fmtR(t.r):'')}));
+        var row=h('li',{class:'institutional-trade-row'});
+        row.appendChild(h('span',{class:'direction-tile '+(t.pnl>=0?'direction-positive':'direction-negative'),text:t.side==='sell'?'↘':'↗','aria-hidden':'true'}));
+        var details=h('div',{class:'recent-trade-details'},
+          h('div',{class:'recent-trade-title'},h('strong',{text:t.asset}),h('span',{class:'pill direction-badge',text:t.side==='sell'?'Short':'Long'}),t.r!=null?h('span',{class:'r-pill',text:fmtR(t.r)}):null),
+          h('span',{class:'recent-trade-time',text:fmtDate(t.date)+(t.time?' · '+t.time:'')}));
+        row.appendChild(details);
+        row.appendChild(h('div',{class:'recent-trade-result'},
+          h('strong',{class:cls(t.pnl),text:signed(t.pnl)}),
+          h('span',{class:'plan-status '+(t.followed?'on-plan':'rule-break'),text:t.followed?'On plan':'Rule break'})));
+        return row;
       }
-      var preview=h('ul',{class:'recent recent-preview'});
-      recentRows.slice(0,2).forEach(function(t){preview.appendChild(recentRow(t));});
-      var moreCount=Math.max(0,recentRows.length-2),more=h('ul',{class:'recent recent-more'});
-      recentRows.slice(2).forEach(function(t){more.appendChild(recentRow(t));});
-      var disclosure=moreCount?h('details',{class:'recent-trades-disclosure'},
-        h('summary',null,h('span',{class:'recent-summary-action',text:'Show '+moreCount+' more'}),h('span',{class:'recent-summary-plus',text:'+'})),more):null;
+      var rows=h('ul',{class:'institutional-recent-list'});
+      recentRows.forEach(function(t){rows.appendChild(recentRow(t));});
+      box.appendChild(h('section',{class:'panel recent-trades-panel'},
+        h('div',{class:'recent-trades-head'},h('h3',{text:'Recent trades'}),h('a',{href:'#trades',text:'View all'})),rows));
+    } else {
       box.appendChild(h('section',{class:'panel recent-trades-panel'},
         h('div',{class:'recent-trades-head'},h('h3',{text:'Recent trades'}),h('a',{href:'#trades',text:'View all'})),
-        preview,disclosure));
+        h('p',{class:'empty',text:'Your latest executions will appear here.'})));
     }
+
     var activity=h('section',{class:'panel dashboard-today reference-today'},
       h('div',{class:'reference-today-head'},h('div',null,h('h3',{text:"Today's activity"}),h('span',{class:'today-icon',text:'▦'}))),
       h('div',{class:'today-meta-line'},h('span',{class:'today-tag',text:'Your day, at a glance'}),h('span',{class:'sub',text:fmtDate(today)})),
       h('div',{class:'reference-today-columns'},
         h('div',null,h('span',{class:'stat-label',text:"Today's P&L"}),h('strong',{text:todaysTrades.length?signed(todaysNet):CUR+'0.00'}),h('small',{text:todaysTrades.length?'Activity recorded':'No trades yet'})),
         h('div',null,h('span',{class:'stat-label',text:'Trades today'}),h('strong',{text:String(todaysTrades.length)}),h('small',{text:todaysTrades.length?'Trades logged today':'Log your next trade'}))),
-      h('button',{class:'reference-log-trade',type:'button',onclick:function(){openTradeForm(null);}},h('span',{text:'⊕  Log trade'}),h('span',{text:'→'})));
+      h('button',{class:'reference-log-trade',type:'button',onclick:function(){openTradeForm(null);}},h('span',{text:'Log trade'}),h('span',{text:'→'})));
     box.appendChild(activity);
     var reminder=motivationReminderPanel();if(reminder)box.appendChild(reminder);
   }
@@ -1695,7 +1788,10 @@
   /* ---------- routing + render ---------- */
   var RENDER = { dashboard: viewDashboard, calendar: viewCalendar, trades: viewTrades, playbooks: viewPlaybooks, reports: viewReports, insights: viewInsights, settings: viewSettings, profile: function (box) { if (window.MaxiProfileUI) window.MaxiProfileUI.render(box); else box.textContent = 'Profile is loading…'; } };
   function renderView() {
-    var box = $('v-' + state.view); box.textContent = ''; RENDER[state.view](box);
+    var box = $('v-' + state.view), accountPanel = document.getElementById('account-workspace');
+    if (state.view === 'dashboard' && accountPanel) accountPanel.remove();
+    box.textContent = ''; RENDER[state.view](box);
+    if (state.view === 'dashboard' && accountPanel) box.insertBefore(accountPanel, box.firstChild);
     if (state.readOnlyCloud || state.dataState === 'cloud-loading') Array.prototype.forEach.call(box.querySelectorAll('.hero-empty .row-btns'), function (el) { el.hidden = true; });
   }
   async function switchTradingAccount(accountId) {
@@ -2042,39 +2138,48 @@
     actions.appendChild(confirm); modal.dialog.appendChild(actions);
   }
   function renderAccountWorkspace() {
-    var topbar = document.querySelector('.workspace-topbar');
-    if (!topbar) return;
-    if (!authUser) { var oldPanel = document.getElementById('account-workspace'); if (oldPanel) { oldPanel.hidden = true; oldPanel.style.display = 'none'; } return; }
-    var panel = document.getElementById('account-workspace');
-    if (!panel) {
-      panel = h('div', { id: 'account-workspace', class: 'account-workspace' });
-      panel.style.cssText = 'display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-left:auto;margin-right:12px;';
-      var select = h('select', { id: 'account-workspace-select', 'aria-label': 'Active trading account', class: 'account-select' });
-      select.style.cssText = 'min-height:40px;max-width:100%;padding:8px 12px;border:1px solid var(--line,#333);border-radius:10px;background:transparent;color:inherit;font:inherit;';
-      select.addEventListener('change', function () { switchTradingAccount(select.value); });
-      var add = h('button', { type: 'button', class: 'btn btn-sm', text: '+ Account', onclick: function () { openAccountDetailsDialog(false); } });
-      var edit = h('button', { type: 'button', class: 'btn btn-sm', text: 'Edit', title: 'Edit the active account', onclick: function () { openAccountDetailsDialog(true); } });
-      var rules = h('button', { id: 'account-rules-button', type: 'button', class: 'btn btn-sm', text: 'Prop rules', title: 'Edit the active account trading rules', onclick: function () { openAccountRulesDialog(); } });
-      var archive = h('button', { type: 'button', class: 'btn btn-sm', text: 'Archive', title: 'Archive this account without deleting history', onclick: function () { openArchiveAccountDialog(); } });
-      var archived = h('button', { type: 'button', class: 'btn btn-sm', text: 'Archived', title: 'View and restore archived accounts', onclick: function () { openArchivedAccountsDialog(); } });
-      var toolsMenu = h('details', { class: 'account-tools' }, h('summary', { text: '⋯', 'aria-label': 'Account actions' }), h('div', { class: 'account-tools-menu' }, add, edit, rules, archive, archived));
-      var accountFace = h('label', { class: 'account-switch', for: 'account-workspace-select' }, h('span', { class: 'account-switch-kicker', text: 'Account' }), select);
-      panel.appendChild(accountFace); panel.appendChild(toolsMenu);
-      var heading = topbar.querySelector('.workspace-heading');
-      if (heading && heading.nextSibling) topbar.insertBefore(panel, heading.nextSibling); else topbar.insertBefore(panel, topbar.firstChild);
+    var topbar=document.querySelector('.workspace-topbar');
+    if(!topbar)return;
+    if(!authUser){var oldPanel=document.getElementById('account-workspace');if(oldPanel){oldPanel.hidden=true;oldPanel.style.display='none';}return;}
+    var panel=document.getElementById('account-workspace');
+    if(!panel){
+      panel=h('div',{id:'account-workspace',class:'account-workspace'});
+      var select=h('select',{id:'account-workspace-select','aria-label':'Active trading account',class:'account-select'});
+      select.addEventListener('change',function(){switchTradingAccount(select.value);});
+      var iconTile=h('span',{class:'account-wallet-icon','aria-hidden':'true'});
+      var wallet=sv('svg',{viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','stroke-width':'1.7','stroke-linecap':'round','stroke-linejoin':'round'},iconTile);
+      sv('rect',{x:3,y:5,width:18,height:14,rx:3},wallet);sv('path',{d:'M3 9h18M16 14h2'},wallet);
+      var copy=h('span',{class:'account-switch-copy'},
+        h('span',{class:'account-switch-title'},h('strong',{class:'account-name',text:'Trading account'}),h('span',{class:'account-type-badge',text:'Account'})),
+        h('small',{class:'account-subtitle',text:'Select an account'}));
+      var chevron=h('span',{class:'account-chevron','aria-hidden':'true',text:'›'});
+      var accountFace=h('label',{class:'account-switch',for:'account-workspace-select'},iconTile,copy,chevron,select);
+      var add=h('button',{type:'button',class:'btn btn-sm',text:'+ Account',onclick:function(){openAccountDetailsDialog(false);}});
+      var edit=h('button',{type:'button',class:'btn btn-sm',text:'Edit',title:'Edit the active account',onclick:function(){openAccountDetailsDialog(true);}});
+      var rules=h('button',{id:'account-rules-button',type:'button',class:'btn btn-sm',text:'Prop rules',title:'Edit the active account trading rules',onclick:function(){openAccountRulesDialog();}});
+      var archive=h('button',{type:'button',class:'btn btn-sm',text:'Archive',title:'Archive this account without deleting history',onclick:function(){openArchiveAccountDialog();}});
+      var archived=h('button',{type:'button',class:'btn btn-sm',text:'Archived',title:'View and restore archived accounts',onclick:function(){openArchivedAccountsDialog();}});
+      var toolsMenu=h('details',{class:'account-tools'},h('summary',{text:'Manage account'}),h('div',{class:'account-tools-menu'},add,edit,rules,archive,archived));
+      panel.appendChild(accountFace);panel.appendChild(toolsMenu);
+      topbar.appendChild(panel);
     }
-    var picker = document.getElementById('account-workspace-select');
-    if (!picker) return;
-    picker.textContent = '';
-    (state.accounts || []).forEach(function (account) {
-      picker.appendChild(h('option', { value: account.id, text: account.account_name + ' · ' + accountTypeLabel(account.account_type) }));
-    });
-    if (state.activeAccount) picker.value = state.activeAccount.id;
-    var rulesButton = panel.querySelector('#account-rules-button');
-    if (rulesButton) { var showPropRules = !!state.activeAccount && state.activeAccount.account_type === 'prop'; rulesButton.hidden = !showPropRules; rulesButton.style.display = showPropRules ? '' : 'none'; }
-    picker.disabled = state.dataState === 'cloud-loading' || state.dataState === 'cloud-syncing';
-    panel.hidden = !state.accounts || !state.accounts.length;
-    panel.style.display = panel.hidden ? 'none' : 'flex';
+    var picker=document.getElementById('account-workspace-select');
+    if(!picker)return;
+    picker.textContent='';
+    (state.accounts||[]).forEach(function(account){picker.appendChild(h('option',{value:account.id,text:account.account_name||'Trading account'}));});
+    if(state.activeAccount)picker.value=state.activeAccount.id;
+    var active=state.activeAccount||{},name=panel.querySelector('.account-name'),type=panel.querySelector('.account-type-badge'),subtitle=panel.querySelector('.account-subtitle');
+    if(name)name.textContent=active.account_name||'Trading account';
+    if(type)type.textContent=active.account_type==='prop'?'Prop firm':'Personal';
+    if(subtitle){
+      var currency=active.currency||CUR||'USD',start=Number(active.starting_balance)||0;
+      subtitle.textContent='Start '+currency+' '+fmt(start)+' · '+state.trades.length+' trades';
+    }
+    var rulesButton=panel.querySelector('#account-rules-button');
+    if(rulesButton){var showPropRules=!!active&&active.account_type==='prop';rulesButton.hidden=!showPropRules;rulesButton.style.display=showPropRules?'':'none';}
+    picker.disabled=state.dataState==='cloud-loading'||state.dataState==='cloud-syncing';
+    panel.hidden=!state.accounts||!state.accounts.length;
+    panel.style.display=panel.hidden?'none':'flex';
   }
   function renderAll() {
     $('fab').hidden = !!state.readOnlyCloud || state.dataState === 'cloud-loading';
@@ -2089,12 +2194,13 @@
   function updateAppGreeting() {
     var now = new Date();
     var dateEl = $('app-current-date');
-    if (dateEl) dateEl.textContent = now.toLocaleDateString(undefined, { day: '2-digit', month: 'short', year: 'numeric' });
+    if (dateEl) dateEl.textContent = now.toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' }).toUpperCase();
   }
 
   function setView(name) {
     if (VIEWS.indexOf(name) < 0) name = 'dashboard';
     state.view = name;
+    document.body.classList.toggle('dashboard-active', name === 'dashboard');
     updateAppGreeting();
     $('fab').hidden = !!state.readOnlyCloud || state.dataState === 'cloud-loading';
     var pageTitles = { dashboard: 'Dashboard', trades: 'Trade Log', calendar: 'Calendar', playbooks: 'Playbooks', reports: 'Reports', insights: 'Analytics', settings: 'Trading Setup', profile: 'Profile' };
@@ -2209,6 +2315,8 @@
     }).catch(function (e) { msg.textContent = (e && e.message) || 'Could not read that image.'; inp.value = ''; });
   });
   $('fab').addEventListener('click', function () { openTradeForm(null); });
+  var mobileQuickLog = $('mobile-quick-log');
+  if (mobileQuickLog) mobileQuickLog.addEventListener('click', function () { openTradeForm(null); });
   $('btn-clear-ex').addEventListener('click', clearExamples);
   $('scrim').addEventListener('click', function () { closeDrawers(); });
   Array.prototype.forEach.call(document.querySelectorAll('[data-close]'), function (b) { b.addEventListener('click', function () { closeDrawers(); }); });

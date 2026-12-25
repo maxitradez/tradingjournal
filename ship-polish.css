@@ -206,3 +206,47 @@ html body .wrap .reference-stats-grid .metric-card:nth-child(6) .metric-spark {
   height: 18px !important;
   opacity: 0.55 !important;
 }
+
+html body .wrap .plan-kept-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #d7e4de;
+  font-size: 11px;
+  font-weight: 650;
+}
+
+html body .wrap .account-switch {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  padding: 8px 12px 8px 14px;
+  border: 1px solid rgba(46, 230, 168, 0.28);
+  border-radius: 16px;
+  background: rgba(16, 28, 24, 0.95);
+}
+html body .wrap .account-switch-kicker {
+  color: #8ea39a;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+html body .wrap #account-workspace .account-select {
+  width: 100% !important;
+  min-height: 28px !important;
+  margin: 0 !important;
+  padding: 0 22px 0 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  color: #f5f8f7 !important;
+  font-size: 15px !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.02em !important;
+}

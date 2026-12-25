@@ -912,7 +912,7 @@
     a.sorted.forEach(function(t){if(!bestTrade||t.pnl>bestTrade.pnl)bestTrade=t;if(!worstTrade||t.pnl<worstTrade.pnl)worstTrade=t;});
     var hero=h('section',{class:'panel dashboard-hero-card'});
     var heroTop=h('div',{class:'hero-metrics-row'},
-      h('div',{class:'hero-net'},h('p',{class:'hero-label',text:'Net P&L'}),h('strong',{class:'hero-net-value '+cls(a.total),text:a.n?signed(a.total):'—'}),h('div',{class:'hero-net-meta'},h('span',{text:a.n+' trades · '+(a.n?signed(a.expectancy):'—')+' avg'}),h('span',{class:'since-pill',text:startingBalance?pcts(a.total/startingBalance*100)+' since start':'Set starting balance'}))),
+      h('div',{class:'hero-net'},h('p',{class:'hero-label',text:'Net P&L'}),h('strong',{class:'hero-net-value '+cls(a.total),text:a.n?signed(a.total):'—'}),h('div',{class:'hero-net-meta'},h('span',{text:a.n+' trades · '+(a.n?signed(a.expectancy):'—')+' avg'}),h('span',{class:'since-pill',text:startingBalance?pcts(a.total/startingBalance*100)+' since start':'Set starting balance'}),h('span',{class:'plan-kept-pill',text:a.n?pct(a.followed/a.n)+' plan kept · '+(a.n-a.followed)+' broken':'Plan kept —'}))),
       h('div',{class:'hero-account-balance'},h('span',{text:'Account balance'}),h('strong',{text:startingBalance?CUR+fmt(balance):'—'})));
     hero.appendChild(heroTop);
     var chart=accountEquityChart(a,startingBalance);
@@ -2050,7 +2050,7 @@
       panel = h('div', { id: 'account-workspace', class: 'account-workspace' });
       panel.style.cssText = 'display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-left:auto;margin-right:12px;';
       var select = h('select', { id: 'account-workspace-select', 'aria-label': 'Active trading account', class: 'account-select' });
-      select.style.cssText = 'min-height:40px;max-width:210px;padding:8px 12px;border:1px solid var(--line,#333);border-radius:10px;background:var(--panel,#111);color:inherit;font:inherit;';
+      select.style.cssText = 'min-height:40px;max-width:100%;padding:8px 12px;border:1px solid var(--line,#333);border-radius:10px;background:transparent;color:inherit;font:inherit;';
       select.addEventListener('change', function () { switchTradingAccount(select.value); });
       var add = h('button', { type: 'button', class: 'btn btn-sm', text: '+ Account', onclick: function () { openAccountDetailsDialog(false); } });
       var edit = h('button', { type: 'button', class: 'btn btn-sm', text: 'Edit', title: 'Edit the active account', onclick: function () { openAccountDetailsDialog(true); } });
@@ -2058,7 +2058,8 @@
       var archive = h('button', { type: 'button', class: 'btn btn-sm', text: 'Archive', title: 'Archive this account without deleting history', onclick: function () { openArchiveAccountDialog(); } });
       var archived = h('button', { type: 'button', class: 'btn btn-sm', text: 'Archived', title: 'View and restore archived accounts', onclick: function () { openArchivedAccountsDialog(); } });
       var toolsMenu = h('details', { class: 'account-tools' }, h('summary', { text: '⋯', 'aria-label': 'Account actions' }), h('div', { class: 'account-tools-menu' }, add, edit, rules, archive, archived));
-      panel.appendChild(select); panel.appendChild(toolsMenu);
+      var accountFace = h('label', { class: 'account-switch', for: 'account-workspace-select' }, h('span', { class: 'account-switch-kicker', text: 'Account' }), select);
+      panel.appendChild(accountFace); panel.appendChild(toolsMenu);
       var heading = topbar.querySelector('.workspace-heading');
       if (heading && heading.nextSibling) topbar.insertBefore(panel, heading.nextSibling); else topbar.insertBefore(panel, topbar.firstChild);
     }

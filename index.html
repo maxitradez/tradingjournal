@@ -15,7 +15,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230B1426'/%3E%3Cpath d='M9 25V7h9a7 7 0 0 1 0 14h-4' fill='none' stroke='%2310B981' stroke-width='4' stroke-linecap='square'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;700;800&family=Figtree:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;650;700;800&family=Bricolage+Grotesque:opsz,wght@12..96,600;700;800&family=Figtree:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="premium.css">
 <link rel="stylesheet" href="phone.css">
@@ -31,6 +31,7 @@
 <link rel="stylesheet" href="layout-reference.css">
 <link rel="stylesheet" href="dashboard-reference.css">
 <link rel="stylesheet" href="ship-polish.css">
+<link rel="stylesheet" href="institutional-dashboard.css">
 <style>
 .site-footer-links{display:flex;flex-wrap:wrap;gap:14px;margin-top:14px}
 .site-footer-links a{color:var(--muted,#a3b2ac);font-size:12px;text-decoration:none}
@@ -249,6 +250,14 @@
     <section id="v-settings" hidden></section>
     <section id="v-profile" hidden></section>
   </main>
+
+  <nav class="mobile-bottom-nav" aria-label="Primary navigation">
+    <a href="#dashboard" aria-label="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span>Home</span></a>
+    <a href="#trades" aria-label="Journal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12a2 2 0 0 1 2 2v16H4V5a2 2 0 0 1 2-2zM8 8h8M8 12h8M8 16h5"/></svg><span>Journal</span></a>
+    <button type="button" id="mobile-quick-log" aria-label="Quick log trade"><span>+</span></button>
+    <a href="#settings" aria-label="Rules"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 6v5c0 5-3.4 8.2-8 10-4.6-1.8-8-5-8-10V6zM8.5 12l2.2 2.2 4.8-5"/></svg><span>Rules</span></a>
+    <a href="#insights" aria-label="Stats and profile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19h17M8 16v-4M13 16V8M18 16V4"/></svg><span>Stats</span></a>
+  </nav>
   <p class="foot">R-multiple is profit or loss measured in units of your starting risk. 1R is the distance from entry to stop loss. Weeks run Monday to Sunday. Nothing here is financial advice.</p>
 </div>
 

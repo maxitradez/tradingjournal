@@ -1,5 +1,5 @@
 /* PIPBOOK — reference dashboard implementation */ 
-:root{--bg:#0A1210;--surface:#0E1A17;--surface-2:#12211D;--line:#243630;--line-strong:#355047;--fg:#F5F8F7;--muted:#A3B2AC;--faint:#71827B;--accent:#2EE6A8;--accent-hot:#35E0A1;--on-accent:#07130F;--win:#35E0A1;--loss:#FF4D4D;--dash-panel:#12211D;--dash-panel-raised:#172923}
+:root{--bg:#0A1210;--surface:#0E1A17;--surface-2:#12211D;--line:#243630;--line-strong:#355047;--fg:#F5F8F7;--muted:#A3B2AC;--faint:#71827B;--accent:#2EE6A8;--accent-hot:#35E0A1;--on-accent:#07130F;--win:#35E0A1;--loss:#FF4D4D;--action:#2EE6A8;--action-hover:#35E0A1;--dash-accent:#2EE6A8;--pip-emerald:#2EE6A8;--pip-emerald-bright:#35E0A1;--pip-emerald-ink:#07130F;--dash-panel:#12211D;--dash-panel-raised:#172923}
 html,body{background:var(--bg);color:var(--fg)}
 body{font-family:Inter,Figtree,system-ui,-apple-system,"Segoe UI",sans-serif}
 html body .wrap{max-width:1120px}
@@ -343,3 +343,16 @@ html body .wrap .header-menu-toggle b{font-size:8px!important;letter-spacing:.04
 @media(min-width:641px){
  html body .wrap #account-workspace .account-tools-menu{right:0!important;left:auto!important}
 }
+
+/* Release polish: align secondary dashboard accents and keep controls readable. */
+html body .wrap .reference-today-head>div{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%}
+html body .wrap .recent-trades-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+html body .wrap .recent-trades-head h3{margin:0;font-size:17px}
+html body .wrap .recent-trades-head a{color:var(--accent);font-size:13px;font-weight:700;text-decoration:none}
+html body .wrap .recent-preview{margin:12px 0 0;padding:0;list-style:none}
+html body .wrap .recent-trades-disclosure{margin-top:8px;padding-top:10px;border-top:1px solid var(--line)}
+html body .wrap .recent-trades-disclosure>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;list-style:none;color:var(--accent);font-size:13px;font-weight:700}
+html body .wrap .recent-trades-disclosure>summary::-webkit-details-marker{display:none}
+html body .wrap .recent-trades-disclosure .recent{margin:10px 0 0;padding:0;list-style:none}
+html body .wrap .recent-summary-plus{display:grid;place-items:center;width:25px;height:25px;border:1px solid var(--line-strong);border-radius:8px;font-size:18px;line-height:1}
+@media(max-width:420px){html body .wrap .dashboard-hero-card{padding:17px 14px 12px}html body .wrap .account-growth-chart{min-height:210px}}

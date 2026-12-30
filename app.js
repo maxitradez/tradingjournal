@@ -2183,7 +2183,7 @@
       var rules=h('button',{id:'account-rules-button',type:'button',class:'btn btn-sm',text:'Prop rules',title:'Edit the active account trading rules',onclick:function(){openAccountRulesDialog();}});
       var archive=h('button',{type:'button',class:'btn btn-sm',text:'Archive',title:'Archive this account without deleting history',onclick:function(){openArchiveAccountDialog();}});
       var archived=h('button',{type:'button',class:'btn btn-sm',text:'Archived',title:'View and restore archived accounts',onclick:function(){openArchivedAccountsDialog();}});
-      var toolsMenu=h('details',{class:'account-tools'},h('summary',{text:'Manage account'}),h('div',{class:'account-tools-menu'},add,edit,rules,archive,archived));
+      var toolsMenu=h('details',{class:'account-tools'},h('summary',{text:'Manage',title:'Manage trading account'}),h('div',{class:'account-tools-menu'},add,edit,rules,archive,archived));
       panel.appendChild(accountFace);panel.appendChild(toolsMenu);
       topbar.appendChild(panel);
     }

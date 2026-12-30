@@ -890,7 +890,7 @@
       setTimeout(function(){
         lineChart(chart,{
           vals:vals,xTicks:xTicks,gid:'account-growth-fill',includeZero:false,color:'#10B981',areaOpacity:'.24',
-          yLabel:function(v){return CUR+Math.round(v).toLocaleString('en-US');},
+          yLabel:function(v){return CUR+Number(v).toLocaleString('en-US',{maximumFractionDigits:2});},
           xLabel:function(i){return dates[i]||'';},
           aria:'Account equity curve ending at '+CUR+fmt(vals[vals.length-1]),
           empty:'Record trades to build your account equity curve.',
@@ -1352,7 +1352,10 @@
     listButton.addEventListener('click', function () { viewMode = 'list'; state.focusTradeId = null; listButton.classList.add('is-selected'); cardsButton.classList.remove('is-selected'); listButton.setAttribute('aria-pressed','true'); cardsButton.setAttribute('aria-pressed','false'); refresh(); });
     cardsButton.addEventListener('click', function () { viewMode = 'cards'; cardsButton.classList.add('is-selected'); listButton.classList.remove('is-selected'); cardsButton.setAttribute('aria-pressed','true'); listButton.setAttribute('aria-pressed','false'); refresh(); });
     var panel = h('section', { class: 'panel' },
-      h('div', { class: 'panel-head' }, h('h2', { text: 'Trade history' }), count),
+      h('div', { class: 'panel-head' },
+        h('h2', { text: 'Trade history' }),
+        h('div', { class: 'row-btns journal-header-actions' }, count,
+          h('button', { class: 'btn btn-primary btn-sm', type: 'button', text: 'Log trade', onclick: function () { openTradeForm(null); } }))),
       h('div', { class: 'trade-view-tools' }, filters, h('div', { class: 'trade-view-switch', 'aria-label': 'Trade display mode' }, listButton, cardsButton)),
       tbox);
     box.appendChild(panel);
@@ -2322,8 +2325,7 @@
     }).catch(function (e) { msg.textContent = (e && e.message) || 'Could not read that image.'; inp.value = ''; });
   });
   $('fab').addEventListener('click', function () { openTradeForm(null); });
-  var mobileQuickLog = $('mobile-quick-log');
-  if (mobileQuickLog) mobileQuickLog.addEventListener('click', function () { openTradeForm(null); });
+
   $('btn-clear-ex').addEventListener('click', clearExamples);
   $('scrim').addEventListener('click', function () { closeDrawers(); });
   Array.prototype.forEach.call(document.querySelectorAll('[data-close]'), function (b) { b.addEventListener('click', function () { closeDrawers(); }); });

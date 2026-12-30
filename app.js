@@ -1826,6 +1826,7 @@
       var cloud = await activeCloudAdapter.load(accountId);
       if (token !== authLoadToken || !authUser) return;
       state.accounts = cloud.accounts || []; state.archivedAccounts = cloud.archivedAccounts || []; state.activeAccount = cloud.activeAccount || null;
+      if (state.activeAccount) saveActiveAccount(authUser.id, state.activeAccount.id);
       state.trades = (cloud.trades || []).map(normTrade);
       state.playbooks = (cloud.playbooks || []).map(normPb);
       state.days = (cloud.days || []).map(normDay);

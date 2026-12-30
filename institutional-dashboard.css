@@ -468,3 +468,56 @@ html body #v-dashboard .account-tools summary:focus-visible {
     max-width:108px!important;
   }
 }
+
+
+/* Account workspace: use a compact single-line Manage action on phones. */
+@media (max-width:999px) {
+  html body #v-dashboard > #account-workspace.account-workspace {
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr) 78px!important;
+    align-items:center!important;
+    column-gap:8px!important;
+    width:100%!important;
+    min-width:0!important;
+    box-sizing:border-box!important;
+  }
+  html body #v-dashboard > #account-workspace .account-switch {
+    display:flex!important;
+    width:100%!important;
+    min-width:0!important;
+    max-width:100%!important;
+    flex:initial!important;
+    box-sizing:border-box!important;
+  }
+  html body #v-dashboard > #account-workspace .account-switch-copy {
+    flex:1 1 auto!important;
+    min-width:0!important;
+  }
+  html body #v-dashboard > #account-workspace .account-tools {
+    display:block!important;
+    width:78px!important;
+    min-width:78px!important;
+    max-width:78px!important;
+    flex:none!important;
+    box-sizing:border-box!important;
+  }
+  html body #v-dashboard > #account-workspace .account-tools > summary {
+    display:flex!important;
+    width:78px!important;
+    min-width:78px!important;
+    max-width:78px!important;
+    min-height:44px!important;
+    box-sizing:border-box!important;
+    align-items:center!important;
+    justify-content:center!important;
+    padding:8px 4px!important;
+    border:1px solid rgba(46,230,168,.28)!important;
+    border-radius:11px!important;
+    background:#14211E!important;
+    color:#D7E2DD!important;
+    font:650 12px/1 Inter,sans-serif!important;
+    white-space:nowrap!important;
+    overflow:hidden!important;
+    text-overflow:ellipsis!important;
+  }
+}

@@ -389,6 +389,18 @@
       if (!state.readOnlyCloud) setDataState('account-required');
     }
   }
+  function activeAccountStorageKey(userId) { return 'pipbook-active-account:' + String(userId || ''); }
+  function readSavedActiveAccount(userId) {
+    try { return localStorage.getItem(activeAccountStorageKey(userId)) || null; }
+    catch (e) { return null; }
+  }
+  function saveActiveAccount(userId, accountId) {
+    try {
+      var key = activeAccountStorageKey(userId);
+      if (accountId) localStorage.setItem(key, String(accountId));
+      else localStorage.removeItem(key);
+    } catch (e) {}
+  }
   async function loadCloudJournal(user) {
     if (!user || !user.id) return;
     if (activeCloudUserId === user.id && (state.dataState === 'cloud-loading' || state.mode === 'cloud-readonly' || state.mode === 'cloud')) return;
@@ -402,10 +414,12 @@
     renderAll();
     try {
       var adapter = cloudAdapterFor(user.id);
-      var cloud = await adapter.load();
+      var cloud = await adapter.load(readSavedActiveAccount(user.id));
       if (token !== authLoadToken || !authUser || authUser.id !== user.id) return;
       activeCloudAdapter = adapter;
       state.accounts = cloud.accounts || []; state.archivedAccounts = cloud.archivedAccounts || []; state.activeAccount = cloud.activeAccount || null;
+      if (state.activeAccount) saveActiveAccount(authUser.id, state.activeAccount.id);
+      if (state.activeAccount) saveActiveAccount(user.id, state.activeAccount.id);
       state.trades = (cloud.trades || []).map(normTrade);
       state.playbooks = (cloud.playbooks || []).map(normPb);
       state.days = (cloud.days || []).map(normDay);

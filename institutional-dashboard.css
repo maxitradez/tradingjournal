@@ -413,3 +413,58 @@ html body #v-dashboard .account-tools summary:focus-visible {
     max-width:82px;
   }
 }
+
+
+/* Mobile refinement: enlarge navigation slightly and contain account action label. */
+@media (max-width:999px) {
+  .mobile-bottom-nav { height:90px; padding:10px 11px; }
+  .mobile-bottom-nav a { min-height:70px; gap:7px; font-size:10px; }
+  .mobile-bottom-nav a svg { width:25px; height:25px; }
+  html body #v-dashboard .account-workspace {
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr) 116px!important;
+    gap:8px!important;
+    align-items:center!important;
+  }
+  html body #v-dashboard .account-tools {
+    display:block!important;
+    width:116px!important;
+    min-width:116px!important;
+    max-width:116px!important;
+    align-self:center!important;
+  }
+  html body #v-dashboard .account-tools > summary {
+    display:flex!important;
+    width:116px!important;
+    min-width:116px!important;
+    max-width:116px!important;
+    min-height:48px!important;
+    box-sizing:border-box!important;
+    align-items:center!important;
+    justify-content:center!important;
+    padding:8px 7px!important;
+    margin:0!important;
+    border:1px solid rgba(46,230,168,.24)!important;
+    border-radius:12px!important;
+    background:#14211E!important;
+    color:#D7E2DD!important;
+    font:650 12px/1.2 Inter,sans-serif!important;
+    letter-spacing:-.01em!important;
+    text-align:center!important;
+    white-space:normal!important;
+    overflow-wrap:normal!important;
+  }
+}
+@media (max-width:430px) {
+  .mobile-bottom-nav { height:88px; }
+  .mobile-bottom-nav a svg { width:24px; height:24px; }
+  html body #v-dashboard .account-workspace {
+    grid-template-columns:minmax(0,1fr) 108px!important;
+  }
+  html body #v-dashboard .account-tools,
+  html body #v-dashboard .account-tools > summary {
+    width:108px!important;
+    min-width:108px!important;
+    max-width:108px!important;
+  }
+}

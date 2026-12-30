@@ -319,3 +319,97 @@ html body #v-dashboard .account-tools summary:focus-visible {
   outline:2px solid #10B981;
   outline-offset:2px;
 }
+
+
+/* Final mobile sizing and account-card separation. */
+@media (max-width:999px) {
+  .mobile-bottom-nav {
+    height:86px;
+    padding:9px 10px;
+    gap:5px;
+  }
+  .mobile-bottom-nav a {
+    min-height:66px;
+    gap:6px;
+    font-size:9.5px;
+    line-height:1.15;
+  }
+  .mobile-bottom-nav a svg {
+    width:24px;
+    height:24px;
+    stroke-width:1.9;
+  }
+
+  html body #v-dashboard .account-workspace {
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr) 88px;
+    align-items:stretch;
+    gap:10px;
+    min-width:0;
+    padding:12px!important;
+  }
+  html body #v-dashboard .account-switch {
+    width:100%;
+    min-width:0;
+    max-width:100%;
+    box-sizing:border-box;
+    overflow:hidden;
+  }
+  html body #v-dashboard .account-switch-copy {
+    flex:1;
+    min-width:0;
+    overflow:hidden;
+  }
+  html body #v-dashboard .account-switch-title {
+    min-width:0;
+    flex-wrap:wrap;
+  }
+  html body #v-dashboard .account-switch-title strong,
+  html body #v-dashboard .account-subtitle {
+    overflow-wrap:anywhere;
+  }
+  html body #v-dashboard .account-tools {
+    width:88px;
+    max-width:88px;
+    min-width:0;
+    align-self:stretch;
+    display:flex;
+    align-items:center;
+  }
+  html body #v-dashboard .account-tools summary {
+    width:100%;
+    max-width:none;
+    min-height:58px;
+    box-sizing:border-box;
+    padding:8px 6px;
+    font-size:10px;
+    line-height:1.25;
+    overflow-wrap:normal;
+  }
+  html body #v-dashboard .account-tools[open] .account-tools-menu {
+    right:0;
+    max-width:min(190px,calc(100vw - 48px));
+  }
+}
+@media (max-width:430px) {
+  .mobile-bottom-nav {
+    height:84px;
+    padding-left:7px;
+    padding-right:7px;
+  }
+  .mobile-bottom-nav a {
+    font-size:9px;
+  }
+  .mobile-bottom-nav a svg {
+    width:23px;
+    height:23px;
+  }
+  html body #v-dashboard .account-workspace {
+    grid-template-columns:minmax(0,1fr) 82px;
+    gap:8px;
+  }
+  html body #v-dashboard .account-tools {
+    width:82px;
+    max-width:82px;
+  }
+}

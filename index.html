@@ -15,34 +15,17 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230B1426'/%3E%3Cpath d='M9 25V7h9a7 7 0 0 1 0 14h-4' fill='none' stroke='%2310B981' stroke-width='4' stroke-linecap='square'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;650;700;800&family=Bricolage+Grotesque:opsz,wght@12..96,600;700;800&family=Figtree:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="premium.css">
-<link rel="stylesheet" href="phone.css">
-<link rel="stylesheet" href="mobile-refresh.css">
-<link rel="stylesheet" href="design-system.css">
-<link rel="stylesheet" href="identity-refresh.css">
-<link rel="stylesheet" href="homepage-professional.css">
-<link rel="stylesheet" href="redesign.css">
-<link rel="stylesheet" href="feedback.css">
-<link rel="stylesheet" href="billing.css">
-<link rel="stylesheet" href="announcements.css">
-<link rel="stylesheet" href="app-redesign.css">
-<link rel="stylesheet" href="dashboard-v2.css">
-<link rel="stylesheet" href="layout-reference.css">
-<link rel="stylesheet" href="dashboard-reference.css">
-<link rel="stylesheet" href="ship-polish.css">
-<link rel="stylesheet" href="institutional-dashboard.css">
-<style>
-.site-footer-links{display:flex;flex-wrap:wrap;gap:14px;margin-top:14px}
-.site-footer-links a{color:var(--muted,#a3b2ac);font-size:12px;text-decoration:none}
-.site-footer-links a:hover{color:var(--accent,#2ee6a8)}
-</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;700&display=swap">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="marketing.css">
 </head>
 <body class="account-required">
 <section class="public-home" id="public-home">
   <div id="public-marketing" class="marketing-site">
     <header class="site-header">
+      <div class="site-header-inner">
       <a class="site-brand" href="#" aria-label="PIPBOOK home">
         <span class="site-brand-mark">P</span>
         <span class="site-brand-name">PIPBOOK</span>
@@ -56,6 +39,7 @@
         <span class="site-plan">Currently free</span>
         <button class="site-login" id="pwa-install-public" type="button" aria-label="Install PIPBOOK app">Install app</button>
         <button class="site-login" id="public-login" type="button">Log in</button>
+      </div>
       </div>
     </header>
 
@@ -75,7 +59,7 @@
         <div class="product-preview" aria-label="Illustrative preview of the PIPBOOK journal interface">
           <div class="preview-appbar">
             <div class="preview-brand"><span class="preview-brand-mark">P</span><b>PIPBOOK</b></div>
-            <span class="preview-account">JOURNAL WORKSPACE</span>
+            <span class="preview-account">SAMPLE WORKSPACE</span>
           </div>
           <div class="preview-layout">
             <aside class="preview-sidebar" aria-hidden="true">
@@ -84,13 +68,13 @@
             <div class="preview-main">
               <div class="preview-pagehead"><div><small>YOUR WORKSPACE</small><b>Dashboard</b></div><span>+ Log trade</span></div>
               <div class="preview-stat-row">
-                <div><small>NET P&amp;L</small><b>—</b><em>From your records</em></div>
-                <div><small>WIN RATE</small><b>—</b><em>From your records</em></div>
-                <div><small>PROFIT FACTOR</small><b>—</b><em>From your records</em></div>
+                <div><small>NET P&amp;L</small><b>+$1,240.50</b><em>Illustrative sample</em></div>
+                <div><small>WIN RATE</small><b>58.3%</b><em>Illustrative sample</em></div>
+                <div><small>PROFIT FACTOR</small><b>1.74</b><em>Illustrative sample</em></div>
               </div>
               <div class="preview-chart-panel">
                 <div class="preview-panel-head"><b>Equity curve</b><small>Updates as trades are logged</small></div>
-                <div class="preview-chart-empty"><span class="preview-chart-axis"></span><span>Your trade history builds this chart.</span></div>
+                <div class="preview-chart-empty"><svg viewBox="0 0 560 130" role="img" aria-label="Illustrative rising equity curve"><path d="M8 112H552" fill="none" stroke="#2A3240" stroke-width="1"/><path d="M8 92L58 84L104 96L151 72L196 78L242 54L290 64L338 42L384 50L430 28L476 36L552 10" fill="none" stroke="#8EA2FF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 92L58 84L104 96L151 72L196 78L242 54L290 64L338 42L384 50L430 28L476 36L552 10V112H8Z" fill="rgba(142,162,255,.10)"/><circle cx="552" cy="10" r="4" fill="#8EA2FF"/></svg></div>
               </div>
               <div class="preview-bottom-row">
                 <div><b>Recent trades</b><span>Instrument · Direction · Result</span></div>
@@ -98,7 +82,7 @@
               </div>
             </div>
           </div>
-          <p class="preview-caption">Interface preview · figures populate from your journal</p>
+          <p class="preview-caption">Sample data for illustration · your figures come from your own recorded trades.</p>
         </div>
       </section>
 
@@ -164,9 +148,9 @@
       <p>Trading journal and performance review workspace.</p>
       <span>For record-keeping and self-review. Not financial advice.</span>
       <nav class="site-footer-links" aria-label="Legal and support">
-        <a href="/privacy.html">Privacy</a>
-        <a href="/terms.html">Terms</a>
-        <a href="/delete-account.html">Account deletion</a>
+        <a href="./privacy.html">Privacy</a>
+        <a href="./terms.html">Terms</a>
+        <a href="./delete-account.html">Account deletion</a>
         <a href="mailto:communication.pipbook@gmail.com">Contact support</a>
       </nav>
     </footer>
@@ -220,15 +204,14 @@
     <div class="app-header-status" id="sync" data-state="loading" role="status"><i></i><span id="sync-text">Connecting</span></div>
   </header>
   <nav class="nav" id="nav" aria-label="Sections">
-    <a href="#dashboard" data-v="dashboard">Dashboard</a>
-    <a href="#trades" data-v="trades">Trade Log</a>
+    <a href="#dashboard" data-v="dashboard">Home</a>
+    <a href="#trades" data-v="trades">Journal</a>
     <a href="#calendar" data-v="calendar">Calendar</a>
     <a href="#playbooks" data-v="playbooks">Playbooks</a>
-    <a href="#insights" data-v="insights">Analytics</a>
+    <a href="#insights" data-v="insights">Stats</a>
     <a href="#reports" data-v="reports">Reports</a>
     <a href="#settings" data-v="settings">Trading Setup</a>
     <a href="#profile" data-v="profile">Profile</a>
-    <button class="mobile-menu-toggle nav-more-toggle" id="mobile-menu-toggle" type="button" aria-expanded="false" aria-controls="nav" aria-label="Open more sections"><span></span><span></span><span></span><b>More</b></button>
   </nav>
   <div class="banner" id="banner" hidden>
     <p>You are looking at example data so you can see how every page works. Clear it before you log your own trades.</p>
@@ -284,8 +267,8 @@
           <input type="radio" name="side" id="side-sell" value="sell"><label for="side-sell">Sell</label>
         </div></div>
       <div class="field"><label for="f-date">Date</label><input id="f-date" type="date"></div>
-      <div class="field"><label for="f-entry">Entry price (optional)</label><input id="f-entry" type="number" step="any" inputmode="decimal" placeholder="Entry price"></div>
-      <div class="field"><label for="f-exit">Exit price (optional)</label><input id="f-exit" type="number" step="any" inputmode="decimal" placeholder="Exit price"></div>
+      
+      
       <div class="field"><label for="f-time">Time (optional)</label><input id="f-time" type="time"></div>
       <div class="field full"><label for="f-risk">Amount risked (optional)</label><input id="f-risk" type="number" step="any" min="0" inputmode="decimal" placeholder="What you stood to lose if stopped out"><p class="hint" id="risk-hint">Add it to track R-multiple and your risk limit.</p></div>
     </div>
@@ -293,10 +276,11 @@
     <section class="trade-step" data-trade-step="1" aria-label="Execution details" hidden>
       <h3>Execution details</h3>
       <p class="trade-step-intro">Capture your prices and risk so the journal can calculate your R-multiple.</p>
-      <details class="sec" id="sec-prices">
+      <details class="sec" id="sec-prices" open>
       <summary>Prices and R-multiple</summary>
       <div class="fields">
-        
+        <div class="field"><label for="f-entry">Entry price (optional)</label><input id="f-entry" type="number" step="any" inputmode="decimal" placeholder="Entry price"></div>
+        <div class="field"><label for="f-exit">Exit price (optional)</label><input id="f-exit" type="number" step="any" inputmode="decimal" placeholder="Exit price"></div>
         <div class="field"><label for="f-sl">Stop loss</label><input id="f-sl" type="number" step="any" inputmode="decimal" placeholder="1.0820"></div>
         <div class="field"><label for="f-tp">Take profit</label><input id="f-tp" type="number" step="any" inputmode="decimal" placeholder="1.0930"></div>
         
@@ -317,7 +301,7 @@
           <div class="checks" id="checks" hidden></div></div>
         <div class="field full"><span class="lbl" id="plan-lbl">Did you follow your plan?</span>
           <div class="seg" role="radiogroup" aria-labelledby="plan-lbl">
-            <input type="radio" name="plan" id="plan-yes" value="yes" checked><label for="plan-yes">Yes</label>
+            <input type="radio" name="plan" id="plan-yes" value="yes"><label for="plan-yes">Yes</label>
             <input type="radio" name="plan" id="plan-no" value="no"><label for="plan-no">No</label>
           </div></div>
         <div class="field full"><label for="f-emotion">Emotion going in</label><select id="f-emotion"></select></div>
@@ -334,7 +318,7 @@
     <p class="form-msg" id="form-msg" role="alert"></p>
     <div class="trade-wizard-actions">
       <button class="btn" id="trade-back" type="button" hidden>Back</button>
-      <button class="btn btn-primary" id="trade-quick-save" type="button">Save quick entry</button>
+      <button class="btn" id="trade-quick-save" type="button">Save quick entry</button>
       <button class="btn btn-primary" id="trade-next" type="button">Add trade details</button>
       <button class="btn btn-primary" id="btn-save" type="submit" hidden>Save trade</button>
       <button class="btn" id="btn-another" type="button" hidden>Save &amp; add another</button>
@@ -361,7 +345,7 @@
   <div class="feedback-dialog" role="dialog" aria-modal="true" aria-labelledby="feedback-title">
     <div class="feedback-dialog-head"><div><p class="eyebrow">HELP US IMPROVE PIPBOOK</p><h2 id="feedback-title">Send feedback</h2></div><button class="xbtn" id="feedback-close" type="button" aria-label="Close feedback form">&times;</button></div>
     <p class="feedback-intro">Found a bug or have an idea? Tell us what happened. Your report is private to the PIPBOOK team.</p>
-    <form id="feedback-form">
+    <form id="feedback-form" novalidate>
       <label for="feedback-category">What would you like to share?</label>
       <select id="feedback-category" required><option value="bug">Report a bug</option><option value="idea">Suggest an improvement</option><option value="other">Other feedback</option></select>
       <label for="feedback-area">Where did it happen?</label>

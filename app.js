@@ -1541,8 +1541,9 @@
   }
   function billingPanel() {
     var panel = h('section', { class: 'panel pipbook-billing' });
-    var heading = h('div', { class: 'panel-head' }, h('h2', { text: 'PIPBOOK subscription' }), h('span', { class: 'sub', text: 'Premium access' }));
-    var current = h('p', { class: 'hint', text: 'Loading subscription status…' });
+    var heading = h('div', { class: 'panel-head' }, h('h2', { text: 'PIPBOOK plan' }), h('span', { class: 'sub', text: 'Free or Pro' }));
+    var current = h('p', { class: 'hint', text: 'Loading plan status…' });
+    var usage = h('div', { class: 'pipbook-usage', text: 'Checking your account and trade usage…' });
     var plan = h('select', { 'aria-label': 'Subscription plan' });
     [['pipbook_monthly','Monthly — KES 199'],['pipbook_annual','Annual — KES 1,999']].forEach(function(x){plan.appendChild(h('option',{value:x[0],text:x[1]}));});
     var method = h('select', { 'aria-label': 'Payment method' });
@@ -1550,7 +1551,7 @@
     var phone = h('input', { type:'tel', placeholder:'0712345678', inputmode:'tel', 'aria-label':'M-Pesa phone number' });
     var phoneField = h('div',{class:'field'},h('label',{text:'M-Pesa number'}),phone);
     var msg = h('p',{class:'form-msg',role:'status'});
-    var pay = h('button',{class:'btn btn-primary',type:'button',text:'Continue to payment'});
+    var pay = h('button',{class:'btn btn-primary',type:'button',text:'Upgrade to Pro'});
     var verify = h('button',{class:'btn',type:'button',text:'I have approved — verify payment'});
     verify.hidden = true;
     var pendingReference = new URLSearchParams(location.search).get('reference') || new URLSearchParams(location.search).get('trxref') || '';
@@ -1562,13 +1563,13 @@
       verify.disabled=true;msg.textContent='Checking payment securely with Paystack…';
       authClient.functions.invoke('paystack-verify',{body:{reference:ref}}).then(function(r){
         if(r.error) throw r.error;
-        if(r.data && r.data.paid){msg.textContent='Payment confirmed. Your PIPBOOK subscription is active.';toast('PIPBOOK subscription activated');pendingReference='';verify.hidden=true;loadStatus();}
+        if(r.data && r.data.paid){msg.textContent='Payment confirmed. Your PIPBOOK Pro access is active.';toast('PIPBOOK Pro activated');pendingReference='';verify.hidden=true;loadStatus();}
         else msg.textContent=(r.data&&r.data.message)||'Payment is not confirmed yet. Please wait and check again.';
       }).catch(function(e){msg.textContent=(e&&e.message)||'Could not verify payment. Please try again.';}).then(function(){verify.disabled=false;});
     }
     verify.addEventListener('click',function(){verifyPayment(pendingReference);});
     pay.addEventListener('click',function(){
-      if(!authUser||!authClient){msg.textContent='Sign in to purchase a PIPBOOK subscription.';return;}
+      if(!authUser||!authClient){msg.textContent='Sign in to purchase PIPBOOK Pro.';return;}
       pay.disabled=true;msg.textContent='Starting secure checkout…';
       authClient.functions.invoke('paystack-initialize',{body:{plan_id:plan.value,payment_method:method.value,phone:phone.value}}).then(function(r){
         if(r.error) throw r.error;
@@ -1579,20 +1580,39 @@
       }).catch(function(e){msg.textContent=(e&&e.message)||'Could not start payment. Please try again.';}).then(function(){pay.disabled=false;});
     });
     function loadStatus(){
-      if(!authUser||!authClient){current.textContent='Sign in to view or manage your subscription.';return;}
-      authClient.from('billing_subscriptions').select('plan_id,status,current_period_end,payment_method').eq('user_id',authUser.id).eq('status','active').order('created_at',{ascending:false}).limit(1).maybeSingle().then(function(r){
-        if(r.error){current.textContent='Could not load subscription status.';return;}
-        if(!r.data){current.textContent='No active subscription. Choose a plan below to unlock PIPBOOK premium.';return;}
-        var name=r.data.plan_id==='pipbook_annual'?'Annual':'Monthly';
-        var expiry=r.data.current_period_end?new Date(r.data.current_period_end).toLocaleDateString(): '—';
-        current.textContent='Active · '+name+' plan · '+(r.data.payment_method==='mpesa'?'expires ':'auto-renews ')+expiry+' · paid by '+(r.data.payment_method==='mpesa'?'M-Pesa':'card')+'.';
-      });
+      if(!authUser||!authClient){current.textContent='Sign in to view your plan and usage.';usage.textContent='Free plan includes one account and up to 30 trades.';return;}
+      var now = new Date().toISOString();
+      Promise.all([
+        authClient.from('billing_subscriptions').select('plan_id,status,current_period_end,payment_method').eq('user_id',authUser.id).eq('status','active').gt('current_period_end',now).order('created_at',{ascending:false}).limit(1).maybeSingle(),
+        authClient.from('trading_accounts').select('id',{count:'exact',head:true}).eq('user_id',authUser.id),
+        authClient.from('trades').select('id',{count:'exact',head:true}).eq('user_id',authUser.id)
+      ]).then(function(results){
+        var sub=results[0], accounts=results[1], trades=results[2];
+        if(sub.error||accounts.error||trades.error){current.textContent='Could not load plan status or usage.';usage.textContent='Refresh this page to try again.';return;}
+        var isPro=!!sub.data, accountCount=accounts.count||0, tradeCount=trades.count||0;
+        if(isPro){
+          var name=sub.data.plan_id==='pipbook_annual'?'Annual':'Monthly';
+          var expiry=sub.data.current_period_end?new Date(sub.data.current_period_end).toLocaleDateString():'—';
+          current.textContent='PRO · '+name+' plan · '+(sub.data.payment_method==='mpesa'?'expires ':'auto-renews ')+expiry+'.';
+          usage.textContent='Trading accounts: Unlimited · Trade records: Unlimited';
+          pay.textContent='Manage Pro subscription';
+        } else {
+          current.textContent='FREE plan · Upgrade to Pro whenever you need more room.';
+          usage.textContent='Trading accounts: '+accountCount+' / 1 · Trade records: '+tradeCount+' / 30';
+          if(accountCount>1||tradeCount>30) usage.textContent+=' · Existing records are safe; new records are limited until you upgrade.';
+        }
+      }).catch(function(){current.textContent='Could not load plan status.';usage.textContent='Refresh this page to try again.';});
     }
     panel.appendChild(heading);
     panel.appendChild(current);
-    panel.appendChild(h('p',{class:'hint',text:'Choose a plan. Card subscriptions renew automatically through Paystack. M-Pesa renewals are customer-initiated: approve each new payment on your phone.'}));
+    panel.appendChild(usage);
+    panel.appendChild(h('div',{class:'pipbook-plan-summary'},
+      h('strong',{text:'FREE'}),h('span',{text:'1 trading account · 30 trades · manual logging · basic stats'}),
+      h('strong',{text:'PRO'}),h('span',{text:'Unlimited accounts and trades · advanced analytics and reports · playbooks · prop-firm tracking'})
+    ));
+    panel.appendChild(h('p',{class:'hint',text:'Pro is KES 199 monthly or KES 1,999 annually. Card subscriptions renew automatically through Paystack. M-Pesa renewals are customer-initiated. Your existing trading history is never deleted if Pro expires.'}));
     panel.appendChild(h('div',{class:'fields'},
-      h('div',{class:'field'},h('label',{text:'Plan'}),plan),
+      h('div',{class:'field'},h('label',{text:'Pro plan'}),plan),
       h('div',{class:'field'},h('label',{text:'Payment method'}),method),
       phoneField));
     panel.appendChild(h('div',{class:'form-actions'},pay,verify));

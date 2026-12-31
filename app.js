@@ -2475,6 +2475,39 @@
     else if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
     else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
   });
+  var deferredPipbookInstall = null;
+  window.addEventListener('beforeinstallprompt', function (event) {
+    event.preventDefault();
+    deferredPipbookInstall = event;
+  });
+  async function installPipbookApp() {
+    if (deferredPipbookInstall) {
+      var promptEvent = deferredPipbookInstall;
+      deferredPipbookInstall = null;
+      await promptEvent.prompt();
+      await promptEvent.userChoice;
+      return;
+    }
+    var help = $('pwa-install-help');
+    if (help && typeof help.showModal === 'function') help.showModal();
+    else toast('Open your browser menu and choose Install app or Add to Home screen.');
+  }
+  ['pwa-install-public', 'pwa-install-workspace'].forEach(function (id) {
+    var button = $(id);
+    if (button) button.addEventListener('click', installPipbookApp);
+  });
+  var installHelpClose = $('pwa-install-help-close');
+  if (installHelpClose) installHelpClose.addEventListener('click', function () {
+    var help = $('pwa-install-help');
+    if (help) help.close();
+  });
+  window.addEventListener('appinstalled', function () {
+    deferredPipbookInstall = null;
+    var help = $('pwa-install-help');
+    if (help && help.open) help.close();
+    toast('PIPBOOK has been installed.');
+  });
+
   var headerMenuButton = $('header-menu-toggle');
   function setMobileMenu(open) {
     document.body.classList.toggle('mobile-nav-open', open);

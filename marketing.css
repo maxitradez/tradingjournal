@@ -222,3 +222,6 @@
 .site-footer{width:100%}
 .preview-stat-row small,.preview-panel-head small,.preview-account,.preview-sidebar span,.preview-pagehead small,.preview-pagehead>span,.preview-bottom-row span{font-size:11px}
 @media(max-width:760px){.site-header-inner{display:flex;flex-wrap:nowrap}.site-nav{display:none}.site-header-actions{gap:6px}.site-header .site-plan{display:none}.site-header .site-login{padding-inline:10px}.site-feature-grid{grid-template-columns:1fr}}
+
+.site-footer-copy{display:flex;align-items:center;gap:14px;flex-wrap:wrap;min-width:0}
+@media(max-width:760px){.site-footer-copy{align-items:flex-start;flex-direction:column;gap:6px}}

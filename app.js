@@ -479,7 +479,7 @@
     }
     // Never load a journal for an account whose email has not been verified.
     if (!(nextUser.email_confirmed_at || nextUser.confirmed_at)) {
-      authUser = null; authLoadToken++; activeCloudUserId = null; activeCloudAdapter = null;
+      authUser = null; pipbookEntitlementRequest++; pipbookProActive = false; authLoadToken++; activeCloudUserId = null; activeCloudAdapter = null;
       state.mode = 'signed-out'; state.readOnlyCloud = false;
       state.trades = []; state.playbooks = []; state.days = []; state.accounts = []; state.archivedAccounts = []; state.activeAccount = null; state.settings = normSettings(null); applySettings();
       setAccountGate(false); setDataState('account-required'); refreshAuthPanel(); renderAll();
@@ -1587,7 +1587,7 @@
       verify.disabled=true;msg.textContent='Checking payment securely with Paystack…';
       authClient.functions.invoke('paystack-verify',{body:{reference:ref}}).then(function(r){
         if(r.error) throw r.error;
-        if(r.data && r.data.paid){msg.textContent='Payment confirmed. Your PIPBOOK Pro access is active.';toast('PIPBOOK Pro activated');pendingReference='';verify.hidden=true;loadStatus();}
+        if(r.data && r.data.paid){msg.textContent='Payment confirmed. Your PIPBOOK Pro access is active.';toast('PIPBOOK Pro activated');pendingReference='';verify.hidden=true;refreshPipbookProAccess();loadStatus();}
         else msg.textContent=(r.data&&r.data.message)||'Payment is not confirmed yet. Please wait and check again.';
       }).catch(function(e){msg.textContent=(e&&e.message)||'Could not verify payment. Please try again.';}).then(function(){verify.disabled=false;});
     }
@@ -1609,19 +1609,23 @@
       Promise.all([
         authClient.from('billing_subscriptions').select('plan_id,status,current_period_end,payment_method').eq('user_id',authUser.id).eq('status','active').gt('current_period_end',now).order('created_at',{ascending:false}).limit(1).maybeSingle(),
         authClient.from('trading_accounts').select('id',{count:'exact',head:true}).eq('user_id',authUser.id),
-        authClient.from('trades').select('id',{count:'exact',head:true}).eq('user_id',authUser.id)
+        authClient.from('trades').select('id',{count:'exact',head:true}).eq('user_id',authUser.id).eq('is_example',false)
       ]).then(function(results){
         var sub=results[0], accounts=results[1], trades=results[2];
         if(sub.error||accounts.error||trades.error){current.textContent='Could not load plan status or usage.';usage.textContent='Refresh this page to try again.';return;}
         var isPro=!!sub.data, accountCount=accounts.count||0, tradeCount=trades.count||0;
+        pipbookProActive = isPro;
         if(isPro){
           var name=sub.data.plan_id==='pipbook_annual'?'Annual':'Monthly';
           var expiry=sub.data.current_period_end?new Date(sub.data.current_period_end).toLocaleDateString():'—';
           current.textContent='PRO · '+name+' plan · '+(sub.data.payment_method==='mpesa'?'expires ':'auto-renews ')+expiry+'.';
           usage.textContent='Trading accounts: Unlimited · Trade records: Unlimited';
-          pay.textContent='Manage Pro subscription';
+          pay.textContent='Pro subscription active';
+          pay.disabled=true;
         } else {
           current.textContent='FREE plan · Upgrade to Pro whenever you need more room.';
+          pay.textContent='Upgrade to Pro';
+          pay.disabled=false;
           usage.textContent='Trading accounts: '+accountCount+' / 1 · Trade records: '+tradeCount+' / 30';
           if(accountCount>1||tradeCount>30) usage.textContent+=' · Existing records are safe; new records are limited until you upgrade.';
         }

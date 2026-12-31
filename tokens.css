@@ -1,0 +1,94 @@
+/* PIPBOOK design tokens
+   Canonical visual language: charcoal/slate + periwinkle.
+   Semantic green/red are reserved for trading outcomes and risk states.
+*/
+:root {
+  color-scheme: dark;
+
+  /* Core surfaces */
+  --color-bg: #0A0C0F;
+  --color-surface: #151A22;
+  --color-elevated: #1B212B;
+  --color-overlay: #202735;
+  --color-border: #2A3240;
+  --color-border-strong: #3A4556;
+
+  /* Text */
+  --color-text: #F3F5F9;
+  --color-text-secondary: #B2BAC8;
+  --color-text-muted: #8792A3;
+  --color-text-inverse: #0A0C0F;
+
+  /* Brand */
+  --color-accent: #8EA2FF;
+  --color-accent-hover: #A5B4FF;
+  --color-accent-soft: rgba(142, 162, 255, .12);
+  --color-accent-border: rgba(142, 162, 255, .32);
+
+  /* Trading semantics only */
+  --color-positive: #22C58B;
+  --color-positive-soft: rgba(34, 197, 139, .12);
+  --color-negative: #F16B78;
+  --color-negative-soft: rgba(241, 107, 120, .12);
+  --color-warning: #E6B65C;
+  --color-info: #8EA2FF;
+
+  /* Compatibility aliases for existing selectors */
+  --bg: var(--color-bg);
+  --surface: var(--color-surface);
+  --surface-2: var(--color-elevated);
+  --surface-3: var(--color-overlay);
+  --line: var(--color-border);
+  --line-strong: var(--color-border-strong);
+  --fg: var(--color-text);
+  --text: var(--color-text);
+  --muted: var(--color-text-secondary);
+  --muted-2: var(--color-text-muted);
+  --accent: var(--color-accent);
+  --accent-2: var(--color-accent-hover);
+  --brand: var(--color-accent);
+  --brand-primary: var(--color-accent);
+  --primary: var(--color-accent);
+  --positive: var(--color-positive);
+  --profit: var(--color-positive);
+  --negative: var(--color-negative);
+  --loss: var(--color-negative);
+
+  /* Typography */
+  --font-display: "Bricolage Grotesque", Inter, sans-serif;
+  --font-body: Inter, Figtree, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --font-ui: var(--font-body);
+
+  /* Type scale */
+  --text-xs: 11px;
+  --text-sm: 12px;
+  --text-md: 14px;
+  --text-lg: 16px;
+  --text-xl: 20px;
+  --text-2xl: 26px;
+  --text-3xl: 34px;
+
+  /* Shape: exactly three radii */
+  --radius-lg: 16px;
+  --radius-md: 10px;
+  --radius-sm: 6px;
+  --radius-pill: 999px;
+
+  /* Spacing */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+
+  /* Layout */
+  --content-width: 1160px;
+  --page-gutter: 24px;
+  --control-height: 44px;
+  --focus-ring: 0 0 0 3px rgba(142, 162, 255, .28);
+}

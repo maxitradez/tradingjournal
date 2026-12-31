@@ -19,6 +19,7 @@ modal.addEventListener('click',function(event){if(event.target===modal)close();}
 document.addEventListener('keydown',function(event){if(event.key==='Escape'&&!modal.hidden)close();});
 form.addEventListener('submit',async function(event){
  event.preventDefault();
+ if(!form.checkValidity()){var invalid=form.querySelector(':invalid');setMessage('Please complete the required fields before submitting.','error');if(invalid)invalid.focus();return;}
  if(!client||!client.functions){setMessage('PIPBOOK services are unavailable. Please try again later.','error');return;}
  submitButton.disabled=true;setMessage('Sending your feedback…');
  try{

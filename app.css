@@ -6625,7 +6625,7 @@ html body .wrap .dashboard-hero-card{padding:22px 22px 14px;border-color:rgba(14
 .equity-heading h3{margin:0;font-size:20px}
 .equity-heading p{margin:2px 0 0;color:var(--muted);font-size:13px}
 .equity-ranges{display:flex;gap:3px;padding:3px;border:1px solid var(--line-strong);border-radius:var(--radius-md)}
-.range-button{border:0;border-radius:var(--radius-sm);padding:7px 14px;background:transparent;color:var(--muted);font:600 12px inherit;cursor:pointer}
+.range-button{border:0;border-radius:var(--radius-sm);padding:7px 14px;background:transparent;color:var(--muted);font-family:inherit;font-size:12px;font-weight:600;cursor:pointer}
 .range-button.is-active{background:var(--accent);color:#06150F}
 .account-growth-chart{position:relative;min-height:230px;overflow:hidden}
 .account-growth-chart svg{width:100%;height:auto;display:block}
@@ -6675,7 +6675,7 @@ html body .wrap .dashboard-hero-card{padding:22px 22px 14px;border-color:rgba(14
 .reference-today-columns .stat-label{color:var(--muted);font-size:12px}
 .reference-today-columns strong{font-size:24px;line-height:1.1}
 .reference-today-columns small{color:var(--muted);font-size:12px}
-.reference-log-trade{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:44px;margin-top:10px;padding:8px 13px;border:1px solid var(--accent);border-radius:var(--radius-md);background:transparent;color:var(--accent);font:700 14px inherit;cursor:pointer}
+.reference-log-trade{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:44px;margin-top:10px;padding:8px 13px;border:1px solid var(--accent);border-radius:var(--radius-md);background:transparent;color:var(--accent);font-family:inherit;font-size:14px;font-weight:700;cursor:pointer}
 html body .wrap .recent-trades-panel{padding:16px;border-radius:var(--radius-lg)}
 html body .wrap .recent-trades-disclosure>summary{display:flex;justify-content:space-between;cursor:pointer;list-style:none}
 html body .wrap .recent-trades-disclosure>summary::-webkit-details-marker{display:none}

@@ -364,6 +364,7 @@
     var submit = authPanel.querySelector('.auth-submit');
     var toggle = authPanel.querySelector('.auth-toggle');
     var forgot = authPanel.querySelector('.auth-forgot');
+    var legal = authPanel.querySelector('.auth-legal-links');
     var email = authPanel.querySelector('#maxi-auth-email');
     var password = authPanel.querySelector('#maxi-auth-password');
     var introHeading = document.querySelector('.auth-screen-intro h1');
@@ -380,6 +381,7 @@
     submit.textContent = mode === 'signup' ? 'Create account' : mode === 'recovery' ? 'Update password' : 'Sign in';
     toggle.textContent = mode === 'signup' ? 'Already have an account? Sign in' : 'New here? Create an account';
     toggle.hidden = mode === 'recovery';
+    if (legal) legal.hidden = mode !== 'signup';
     if (forgot) forgot.hidden = mode !== 'signin';
     if (email) { email.hidden = mode === 'recovery'; email.required = mode !== 'recovery'; }
     form.hidden = false;
@@ -536,6 +538,8 @@
           authNotice('Could not send the reset email: ' + (error && error.message ? error.message : 'Please try again.'), true);
         } finally { forgotButton.disabled = false; }
       } })));
+    var authLegal = h('p', { class: 'auth-legal-links', hidden: true }, h('span', { text: 'By creating an account, you agree to our ' }), h('a', { href: './privacy.html', text: 'Privacy Policy' }), h('span', { text: ' and ' }), h('a', { href: './terms.html', text: 'Terms of Service' }), h('span', { text: '.' }));
+    form.appendChild(authLegal);
     form.addEventListener('submit', async function (event) {
       event.preventDefault();
       if (!authClient) { authNotice('Supabase is not configured. Check the project client setup.', true); return; }
@@ -1029,7 +1033,7 @@
       h('span',{class:'metric-corner-note',text:a.n?a.n+' total':'0 total'}),'win-metric');
     winCard.appendChild(winBar);
     var pfValue=a.pf==null?'—':a.pf===Infinity?'∞':a.pf.toFixed(2);
-    var pfStatus=a.pf>=2?'Strong':a.pf>=1.3?'Solid':'Developing';
+    var pfStatus=!a.n?'No data yet':a.pf>=2?'Strong':a.pf>=1.3?'Solid':'Developing';
     var pfCard=metric('Profit factor',pfValue,'Gross win / gross loss',
       h('span',{class:'metric-status '+(a.pf>=2?'is-strong':'') ,text:pfStatus}),'');
     var bestAbs=bestTrade?Math.max(0,bestTrade.pnl):0,worstAbs=worstTrade?Math.abs(Math.min(0,worstTrade.pnl)):0;
@@ -1046,9 +1050,10 @@
     bestWorst.insertBefore(compareBar,bestWorst.querySelector('.metric-sub'));
     var ddPctValue=startingBalance&&a.maxDD?maxDrawdownPercent(a,startingBalance):0;
     var ddSafe=!a.maxDD || (ddLimit?ddPct<50:ddPctValue<2);
+    var ddStatus=!a.n?'No data yet':ddSafe?'Safe':'Monitor';
     var ddCard=metric('Max DD',a.n?(a.maxDD?MINUS+CUR+fmt(a.maxDD):CUR+'0.00'):'—',
-      startingBalance&&a.maxDD?MINUS+ddPctValue.toFixed(1)+'% from equity peak':'From equity peak',
-      h('span',{class:'metric-status '+(ddSafe?'is-strong':'is-caution'),text:ddSafe?'Safe':'Monitor'}),'negative');
+      a.n&&startingBalance&&a.maxDD?MINUS+ddPctValue.toFixed(1)+'% from equity peak':a.n?'No drawdown recorded':'No data yet',
+      h('span',{class:'metric-status '+(a.n?(ddSafe?'is-strong':'is-caution'):''),text:ddStatus}),a.n&&a.maxDD?'negative':'');
     [winCard,pfCard,bestWorst,ddCard].forEach(function(card){stats.appendChild(card);});
     box.appendChild(stats);
 
@@ -1092,7 +1097,7 @@
       h('div',{class:'reference-today-head'},h('div',null,h('h3',{text:"Today's activity"}),h('span',{class:'today-icon',text:'▦'}))),
       h('div',{class:'today-meta-line'},h('span',{class:'today-tag',text:'Your day, at a glance'}),h('span',{class:'sub',text:fmtDate(today)})),
       h('div',{class:'reference-today-columns'},
-        h('div',null,h('span',{class:'stat-label',text:"Today's P&L"}),h('strong',{text:todaysTrades.length?signed(todaysNet):CUR+'0.00'}),h('small',{text:todaysTrades.length?'Activity recorded':'No trades yet'})),
+        h('div',null,h('span',{class:'stat-label',text:"Today's P&L"}),h('strong',{text:todaysTrades.length?signed(todaysNet):'—'}),h('small',{text:todaysTrades.length?'Activity recorded':'No trades yet'})),
         h('div',null,h('span',{class:'stat-label',text:'Trades today'}),h('strong',{text:String(todaysTrades.length)}),h('small',{text:todaysTrades.length?'Trades logged today':'Log your next trade'}))),
       h('button',{class:'reference-log-trade',type:'button',onclick:function(){openTradeForm(null);}},h('span',{text:'Log trade'}),h('span',{text:'→'})));
     box.appendChild(activity);
@@ -2329,7 +2334,7 @@
   function updateAppGreeting() {
     var now = new Date();
     var dateEl = $('app-current-date');
-    if (dateEl) dateEl.textContent = now.toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' }).toUpperCase();
+    if (dateEl) dateEl.textContent = fmtDate(todayStr());
   }
 
   function setView(name) {
@@ -2395,6 +2400,7 @@
     $('trade-next').hidden = tradeStep === 3;
     $('btn-save').hidden = tradeStep !== 3;
     $('btn-another').hidden = tradeStep !== 3 || !!state.editingTrade;
+    if (tradeStep === 1) $('sec-prices').open = true;
     if (tradeStep === 3) refreshTradeReview();
     $('drawer-trade').scrollTop = 0;
   }
@@ -2470,24 +2476,17 @@
     else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
   });
   var headerMenuButton = $('header-menu-toggle');
-  var mobileMenuButton = $('mobile-menu-toggle');
   function setMobileMenu(open) {
     document.body.classList.toggle('mobile-nav-open', open);
-    [headerMenuButton, mobileMenuButton].forEach(function (button) {
-      if (!button) return;
-      button.setAttribute('aria-expanded', String(open));
-      button.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
-      var label = button.querySelector('b');
+    if (headerMenuButton) {
+      headerMenuButton.setAttribute('aria-expanded', String(open));
+      headerMenuButton.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+      var label = headerMenuButton.querySelector('b');
       if (label) label.textContent = open ? 'Close' : 'Menu';
-    });
+    }
   }
   if (headerMenuButton) headerMenuButton.addEventListener('click', function () {
     setMobileMenu(!document.body.classList.contains('mobile-nav-open'));
-  });
-
-  if (mobileMenuButton) mobileMenuButton.addEventListener('click', function () {
-    var open = !document.body.classList.contains('mobile-nav-open');
-    setMobileMenu(open);
   });
   document.addEventListener('click', function (event) {
     if (!document.body.classList.contains('mobile-nav-open')) return;

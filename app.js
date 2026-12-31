@@ -1110,7 +1110,7 @@
     var R = 54, C = 2 * Math.PI * R, ring = sv('svg', { class: 'ring', width: 140, height: 140, viewBox: '0 0 140 140', role: 'img', 'aria-label': 'Journal score ' + sc.total + ' out of 100' });
     sv('circle', { cx: 70, cy: 70, r: R, 'stroke-width': 12, class: 'track' }, ring);
     sv('circle', { cx: 70, cy: 70, r: R, 'stroke-width': 12, class: 'prog', 'stroke-dasharray': (C * sc.total / 100).toFixed(1) + ' ' + C.toFixed(1), transform: 'rotate(-90 70 70)' }, ring);
-    var tx = sv('text', { x: 70, y: 80, 'text-anchor': 'middle', style: 'font:800 40px var(--font-display)' }, ring); tx.textContent = sc.total;
+    var tx = sv('text', { x: 70, y: 80, 'text-anchor': 'middle', style: 'font:700 40px var(--font-display)' }, ring); tx.textContent = sc.total;
     p.appendChild(h('div', { class: 'score-top' }, ring, h('div', null, h('div', { class: 'score-label', text: sc.label }), h('div', { class: 'sub', text: 'Out of 100, average of six measures' }))));
     var parts = h('div', { class: 'parts' });
     sc.parts.forEach(function (x) { parts.appendChild(h('div', { class: 'part-row' }, h('span', { text: x.label }), h('span', { class: 'v', text: x.value }), h('div', { class: 'bar' }, h('i', { style: 'width:' + Math.round(x.score) + '%' })))); });

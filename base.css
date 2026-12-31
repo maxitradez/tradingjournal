@@ -1,0 +1,16 @@
+/* PIPBOOK shared foundation */
+*,*::before,*::after{box-sizing:border-box}
+html{min-width:320px;background:var(--color-bg);color-scheme:dark;-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;min-width:320px;min-height:100vh;background:var(--color-bg);color:var(--color-text);font-family:var(--font-body);font-size:14px;line-height:1.5}
+img,svg,video,canvas{max-width:100%}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+input,select,textarea{font-size:16px}
+:focus-visible{outline:2px solid var(--color-accent);outline-offset:3px;box-shadow:var(--focus-ring)}
+h1,h2,h3,h4{font-family:var(--font-display);color:var(--color-text);line-height:1.12;letter-spacing:-.025em}
+small,.hint,.eyebrow,.sub,.muted,.site-eyebrow{font-size:max(11px,.8em)}
+.metric-value,.pnl,.balance,.price,.r-multiple,[data-numeric],.tabular-nums{font-variant-numeric:tabular-nums lining-nums}
+.btn,button,.site-primary,.site-login{min-height:40px;border-radius:var(--radius-md);font-weight:600}
+input,select,textarea{border-radius:var(--radius-md)}
+::selection{background:var(--color-accent-soft);color:var(--color-text)}
+@media(max-width:700px){:root{--page-gutter:16px}body{font-size:14px}}

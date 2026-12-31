@@ -1590,7 +1590,7 @@
     }
     panel.appendChild(heading);
     panel.appendChild(current);
-    panel.appendChild(h('p',{class:'hint',text:'Choose a plan. M-Pesa payments are approved on your phone; card payments continue through Paystack’s secure checkout.'}));
+    panel.appendChild(h('p',{class:'hint',text:'Choose a plan. Card subscriptions renew automatically through Paystack. M-Pesa renewals are customer-initiated: approve each new payment on your phone.'}));
     panel.appendChild(h('div',{class:'fields'},
       h('div',{class:'field'},h('label',{text:'Plan'}),plan),
       h('div',{class:'field'},h('label',{text:'Payment method'}),method),

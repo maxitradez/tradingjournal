@@ -270,7 +270,7 @@
   }
 
   function seq(items, fn) { return items.reduce(function (p, x) { return p.then(function () { return fn(x); }); }, Promise.resolve()); }
-  function failMsg(e) { return 'Could not save: ' + ((e && e.message) || 'try again'); }
+  function failMsg(e) { return pipbookEntitlementMessage(e) || 'Could not save. Please try again.'; }
   // Explicit data states distinguish local storage, cloud loading and read-only cloud viewing.
   var dataStateText = {
     'account-local': 'Account connected · data still local',
@@ -305,6 +305,30 @@
   var authLoadToken = 0;
   var activeCloudUserId = null;
   var activeCloudAdapter = null;
+  var pipbookProActive = null;
+  var pipbookEntitlementRequest = 0;
+  function refreshPipbookProAccess() {
+    var request = ++pipbookEntitlementRequest;
+    if (!authUser || !authClient) { pipbookProActive = false; return; }
+    pipbookProActive = null;
+    authClient.from('billing_subscriptions').select('id').eq('user_id', authUser.id).eq('status', 'active').gt('current_period_end', new Date().toISOString()).in('plan_id', ['pipbook_monthly','pipbook_annual']).limit(1).maybeSingle().then(function (result) {
+      if (request !== pipbookEntitlementRequest) return;
+      if (result.error) { pipbookProActive = null; return; }
+      pipbookProActive = !!result.data;
+      if (!pipbookProActive && ['playbooks','reports','insights'].indexOf(state.view) >= 0) {
+        toast('That workspace is part of PIPBOOK Pro. Upgrade in Settings to unlock it.');
+        setView('settings');
+      }
+    }).catch(function () { if (request === pipbookEntitlementRequest) pipbookProActive = null; });
+  }
+  function pipbookEntitlementMessage(error) {
+    var message = (error && error.message) || '';
+    if (message.indexOf('PIPBOOK_FREE_ACCOUNT_LIMIT') >= 0) return 'The Free plan includes one trading account. Upgrade to Pro for unlimited accounts.';
+    if (message.indexOf('PIPBOOK_FREE_TRADE_LIMIT') >= 0) return 'You have reached the 30-trade Free plan limit. Upgrade to Pro to keep logging trades.';
+    if (message.indexOf('PIPBOOK_PRO_PROP_FEATURE') >= 0) return 'Prop-firm account tracking is a Pro feature. Upgrade to Pro to add this account.';
+    if (message.indexOf('PIPBOOK_PRO_PLAYBOOK_FEATURE') >= 0) return 'Playbooks are part of PIPBOOK Pro. Upgrade to create and manage playbooks.';
+    return message || 'Please try again.';
+  }
   function setDataState(kind) {
     if (!Object.prototype.hasOwnProperty.call(dataStateText, kind)) kind = 'account-required';
     state.dataState = kind;
@@ -446,7 +470,7 @@
   function handleAuthSession(session) {
     var nextUser = session && session.user ? session.user : null;
     if (!nextUser) {
-      authUser = null; authLoadToken++; activeCloudUserId = null; activeCloudAdapter = null;
+      authUser = null; pipbookEntitlementRequest++; pipbookProActive = false; authLoadToken++; activeCloudUserId = null; activeCloudAdapter = null;
       state.mode = 'signed-out'; state.readOnlyCloud = false;
       state.trades = []; state.playbooks = []; state.days = []; state.accounts = []; state.archivedAccounts = []; state.activeAccount = null; state.settings = normSettings(null); applySettings();
       setAccountGate(false); setDataState('account-required'); refreshAuthPanel(); renderAll();
@@ -467,7 +491,7 @@
       authLoadToken++; activeCloudUserId = null; activeCloudAdapter = null;
       state.trades = []; state.playbooks = []; state.days = []; state.accounts = []; state.activeAccount = null; state.settings = normSettings(null); applySettings(); setAccountGate(false);
     }
-    authUser = nextUser; refreshAuthPanel(); loadCloudJournal(authUser);
+    authUser = nextUser; refreshPipbookProAccess(); refreshAuthPanel(); loadCloudJournal(authUser);
   }
   function buildAuthPanel() {
     if (authPanel) return;
@@ -2183,7 +2207,7 @@
         }
       } catch (err) {
         save.disabled = false; save.textContent = editing ? 'Save changes' : 'Create account';
-        error.textContent = (err && err.message) || 'Please try again.'; error.hidden = false;
+        error.textContent = pipbookEntitlementMessage(err); error.hidden = false;
       }
     });
     var focus = modal.dialog.querySelector('input'); if (focus) focus.focus();
@@ -2306,6 +2330,10 @@
 
   function setView(name) {
     if (VIEWS.indexOf(name) < 0) name = 'dashboard';
+    if (authUser && pipbookProActive === false && ['playbooks','reports','insights'].indexOf(name) >= 0) {
+      toast('Playbooks, Reports and Analytics are included with PIPBOOK Pro. Upgrade in Settings to unlock them.');
+      name = 'settings';
+    }
     state.view = name;
     document.body.classList.toggle('dashboard-active', name === 'dashboard');
     updateAppGreeting();

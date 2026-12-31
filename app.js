@@ -1690,7 +1690,8 @@
     var data = h('section', { class: 'panel' }, h('div', { class: 'panel-head' }, h('h2', { text: 'Your data' }), h('span', { class: 'sub', text: state.trades.length + (state.trades.length === 1 ? ' trade' : ' trades') })),
       h('p', { class: 'hint', style: 'margin:0 0 12px', text: 'Download every trade as a CSV file you can open in Excel or Google Sheets.' }));
     data.appendChild(h('div', { class: 'form-actions' }, h('button', { class: 'btn', type: 'button', text: 'Download trades as CSV', onclick: function () { exportCsv(data); } })));
-    var g = h('div', { class: 'grid g-two' }); g.appendChild(acct); g.appendChild(data); box.appendChild(g);\n    box.appendChild(billingPanel());
+    var g = h('div', { class: 'grid g-two' }); g.appendChild(acct); g.appendChild(data); box.appendChild(g);
+    box.appendChild(billingPanel());
   }
 
   /* ---------- Claude review ---------- */

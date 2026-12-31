@@ -1585,7 +1585,7 @@
         if(!r.data){current.textContent='No active subscription. Choose a plan below to unlock PIPBOOK premium.';return;}
         var name=r.data.plan_id==='pipbook_annual'?'Annual':'Monthly';
         var expiry=r.data.current_period_end?new Date(r.data.current_period_end).toLocaleDateString(): '—';
-        current.textContent='Active · '+name+' plan · renews/expires '+expiry+' · paid by '+(r.data.payment_method==='mpesa'?'M-Pesa':'card')+'.';
+        current.textContent='Active · '+name+' plan · '+(r.data.payment_method==='mpesa'?'expires ':'auto-renews ')+expiry+' · paid by '+(r.data.payment_method==='mpesa'?'M-Pesa':'card')+'.';
       });
     }
     panel.appendChild(heading);
@@ -2457,6 +2457,7 @@
       if (w !== lastW) { lastW = w; cancelAnimationFrame(raf); raf = requestAnimationFrame(function () { if (state.view === 'dashboard' || state.view === 'reports') renderView(); }); }
     }).observe(document.querySelector('.wrap'));
   }
-  setView(location.hash.replace('#', ''));
+  var billingReturn = new URLSearchParams(location.search).get('billing') === 'callback';
+  setView(billingReturn ? 'settings' : location.hash.replace('#', ''));
   init();
 })();

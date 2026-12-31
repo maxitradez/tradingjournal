@@ -86,7 +86,6 @@
   --surface-soft: rgba(27, 33, 43, .7);
   --radius-card: var(--radius-lg);
   --radius-control: var(--radius-md);
-  --radius-pill: 999px;
   --space-page: 24px;
   --safe-b: env(safe-area-inset-bottom, 0px);
   --pip-navy: var(--color-bg);

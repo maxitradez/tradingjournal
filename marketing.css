@@ -212,3 +212,13 @@
 .site-footer-links a:hover{color:var(--color-accent)}
 .site-eyebrow{font-size:11px}
 @media(max-width:760px){.site-header-inner{width:calc(100% - 32px);min-height:64px;gap:12px;flex-wrap:wrap}.site-eyebrow{font-size:11px}.site-plan,.public-free{font-size:11px;min-height:26px}.site-login{font-size:12px;min-height:40px}.site-feature-grid{grid-template-columns:1fr}.site-feature{padding:18px}.site-footer{align-items:flex-start;flex-direction:column}.site-footer-links{gap:14px}}
+
+.site-feature-icon{display:inline-flex;width:36px;height:36px;align-items:center;justify-content:center;margin-bottom:14px;border:1px solid var(--color-accent-border);border-radius:var(--radius-sm);background:var(--color-accent-soft);color:var(--color-accent)}
+.site-feature-icon svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.site-feature h3{margin-top:0}
+.site-header-actions{display:flex;align-items:center;gap:10px}
+.site-header .site-login{font-size:14px}
+.site-footer-brand{font-family:var(--font-display);font-weight:700;letter-spacing:-.03em;color:var(--color-text)}
+.site-footer{width:100%}
+.preview-stat-row small,.preview-panel-head small,.preview-account,.preview-sidebar span,.preview-pagehead small,.preview-pagehead>span,.preview-bottom-row span{font-size:11px}
+@media(max-width:760px){.site-header-inner{display:flex;flex-wrap:nowrap}.site-nav{display:none}.site-header-actions{gap:6px}.site-header .site-plan{display:none}.site-header .site-login{padding-inline:10px}.site-feature-grid{grid-template-columns:1fr}}

@@ -2513,9 +2513,9 @@
     document.body.classList.toggle('mobile-nav-open', open);
     if (headerMenuButton) {
       headerMenuButton.setAttribute('aria-expanded', String(open));
-      headerMenuButton.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+      headerMenuButton.setAttribute('aria-label', open ? 'Close menu' : 'Open more sections');
       var label = headerMenuButton.querySelector('b');
-      if (label) label.textContent = open ? 'Close' : 'Menu';
+      if (label) label.textContent = open ? 'Close' : 'More';
     }
   }
   if (headerMenuButton) headerMenuButton.addEventListener('click', function () {

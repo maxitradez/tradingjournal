@@ -1021,9 +1021,9 @@
 
     var stats=h('section',{class:'reference-stats-grid','aria-label':'Trading performance metrics'});
     function metric(label,value,sub,extra,kind){
-      return h('article',{class:'metric-card '+(kind||'')},
+      return h('article',{class:'metric-card'+(kind?' '+kind:'')},
         h('div',{class:'metric-card-heading'},h('span',{text:label}),extra||null),
-        h('strong',{class:'metric-value '+(kind||''),text:value}),
+        h('strong',{class:'metric-value'+(kind?' '+kind:''),text:value}),
         h('span',{class:'metric-sub',text:sub||''}));
     }
     var winBar=h('div',{class:'metric-segment-bar'},
@@ -1035,7 +1035,7 @@
     var pfValue=a.pf==null?'—':a.pf===Infinity?'∞':a.pf.toFixed(2);
     var pfStatus=!a.n?'No data yet':a.pf>=2?'Strong':a.pf>=1.3?'Solid':'Developing';
     var pfCard=metric('Profit factor',pfValue,'Gross win / gross loss',
-      h('span',{class:'metric-status '+(a.pf>=2?'is-strong':'') ,text:pfStatus}),'');
+      h('span',{class:'metric-status'+(a.n&&a.pf>=2?' is-strong':'') ,text:pfStatus}),'');
     var bestAbs=bestTrade?Math.max(0,bestTrade.pnl):0,worstAbs=worstTrade?Math.abs(Math.min(0,worstTrade.pnl)):0;
     var compareTotal=bestAbs+worstAbs||1;
     var bestWorst=metric('Best / worst','',bestTrade?bestTrade.asset+' · '+(bestTrade.side==='sell'?'Short':'Long'):'No trades yet',null,'best-worst-card');
@@ -2340,14 +2340,14 @@
   function setView(name) {
     if (VIEWS.indexOf(name) < 0) name = 'dashboard';
     if (authUser && pipbookProActive === false && ['playbooks','reports'].indexOf(name) >= 0) {
-      toast('Playbooks, Reports and Analytics are included with PIPBOOK Pro. Upgrade in Profile to unlock them.');
+      toast('Playbooks and Reports are included with PIPBOOK Pro. Upgrade in Profile to unlock them.');
       name = 'settings';
     }
     state.view = name;
     document.body.classList.toggle('dashboard-active', name === 'dashboard');
     updateAppGreeting();
     $('fab').hidden = !!state.readOnlyCloud || state.dataState === 'cloud-loading';
-    var pageTitles = { dashboard: 'Dashboard', trades: 'Trade Log', calendar: 'Calendar', playbooks: 'Playbooks', reports: 'Reports', insights: 'Analytics', settings: 'Trading Setup', profile: 'Profile' };
+    var pageTitles = { dashboard: 'Home', trades: 'Journal', calendar: 'Calendar', playbooks: 'Playbooks', reports: 'Reports', insights: 'Stats', settings: 'Rules', profile: 'Profile' };
     var pageTitle = $('workspace-title');
     if (pageTitle) pageTitle.textContent = pageTitles[name] || 'Dashboard';
     var greetingEl = $('app-greeting-title');

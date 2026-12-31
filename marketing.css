@@ -17,9 +17,9 @@
 .site-brand { display:flex;align-items:center;gap:10px;color:#f2f6fb;text-decoration:none; }
 .site-brand-mark,.preview-brand-mark {
   display:grid;place-items:center;width:34px;height:34px;border:1px solid rgba(25,197,139,.52);
-  border-radius:var(--radius-sm);color:#45d6a6;background:#102a2b;font:800 23px/.9 "Big Shoulders Display",sans-serif;
+  border-radius:var(--radius-sm);color:#45d6a6;background:#102a2b;font:700 23px/.9 "Big Shoulders Display",sans-serif;
 }
-.site-brand-name { font:800 19px/.9 "Big Shoulders Display",sans-serif;letter-spacing:.08em; }
+.site-brand-name { font:700 19px/.9 "Big Shoulders Display",sans-serif;letter-spacing:.08em; }
 .site-nav { display:flex;align-items:center;gap:28px; }
 .site-nav a { color:#aab9ca;text-decoration:none;font-size:12px;font-weight:500;transition:color .15s; }
 .site-nav a:hover { color:#f2f6fb; }
@@ -34,7 +34,7 @@
 }
 .site-hero-copy { max-width:570px; }
 .site-eyebrow { margin:0 0 17px;color:#42c99a;font-size:11px;font-weight:700;letter-spacing:.16em; }
-.site-hero h1 { max-width:590px;margin:0;color:#f2f6fb;font:800 clamp(43px,5.3vw,70px)/.99 "Big Shoulders Display",sans-serif;letter-spacing:.005em; }
+.site-hero h1 { max-width:590px;margin:0;color:#f2f6fb;font:700 clamp(43px,5.3vw,70px)/.99 "Big Shoulders Display",sans-serif;letter-spacing:.005em; }
 .site-hero h1 span { color:#39d19e; }
 .site-lede { max-width:510px;margin:22px 0 0;color:#b5c3d2;font-size:15px;line-height:1.8; }
 .site-hero-actions { display:flex;align-items:center;flex-wrap:wrap;gap:16px;margin-top:27px; }
@@ -80,11 +80,11 @@
 .site-features { padding:72px 0 68px;border-bottom:1px solid rgba(105,129,153,.25); }
 .site-section-heading { display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,.65fr);align-items:end;gap:28px;margin-bottom:27px; }
 .site-section-heading .site-eyebrow { margin-bottom:12px; }
-.site-section-heading h2,.site-workflow-intro h2,.site-faq-heading h2 { max-width:570px;margin:0;color:#f2f6fb;font:750 clamp(31px,3.8vw,46px)/1.04 "Big Shoulders Display",sans-serif;letter-spacing:.005em; }
+.site-section-heading h2,.site-workflow-intro h2,.site-faq-heading h2 { max-width:570px;margin:0;color:#f2f6fb;font:700 clamp(31px,3.8vw,46px)/1.04 "Big Shoulders Display",sans-serif;letter-spacing:.005em; }
 .site-section-heading>p,.site-workflow-intro>p:last-child { max-width:430px;margin:0 0 3px;color:#aab9ca;font-size:13px;line-height:1.75; }
 .site-feature-grid { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px; }
 .site-feature { min-height:205px;display:flex;flex-direction:column;padding:17px;border:1px solid #2a3f55;border-radius:var(--radius-sm);background:#111f32; }
-.site-feature-index { color:#3bcf9c;font:600 10px "IBM Plex Mono",monospace; }
+.site-feature-index { color:#3bcf9c;font:600 11px "IBM Plex Mono",monospace; }
 .site-feature h3 { margin:26px 0 8px;color:#edf3fa;font:700 20px "Big Shoulders Display",sans-serif; }
 .site-feature p { margin:0;color:#aab9ca;font-size:11px;line-height:1.7; }
 .site-feature-meta { margin-top:auto;padding-top:17px;color:#74899f;font-size:11px;font-weight:700;letter-spacing:.1em; }
@@ -112,7 +112,7 @@
 .site-faq-list details p { max-width:650px;margin:0;padding:0 25px 16px 0;color:#aab9ca;font-size:11px;line-height:1.7; }
 
 .site-footer { display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:18px 0 5px;border-top:1px solid rgba(105,129,153,.25); }
-.site-footer-brand { color:#edf3fa;text-decoration:none;font:800 17px "Big Shoulders Display",sans-serif;letter-spacing:.08em; }
+.site-footer-brand { color:#edf3fa;text-decoration:none;font:700 17px "Big Shoulders Display",sans-serif;letter-spacing:.08em; }
 .site-footer p { margin:0;color:#8ea1b5;font-size:11px; }
 .site-footer>span { margin-left:auto;color:#72869b;font-size:11px; }
 

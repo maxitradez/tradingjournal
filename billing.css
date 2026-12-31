@@ -1,1 +1,5 @@
 .pipbook-billing{margin-top:18px}.pipbook-billing .fields{margin:16px 0}.pipbook-billing .form-actions{display:flex;gap:10px;flex-wrap:wrap}.pipbook-billing .form-msg{margin-top:12px;min-height:1.3em}.pipbook-billing select,.pipbook-billing input{width:100%;min-height:44px}.pipbook-billing .hint{margin:10px 0;color:var(--muted,#9aa7a1);font-size:13px;line-height:1.55}@media(max-width:640px){.pipbook-billing .form-actions>*{width:100%}}
+.pipbook-usage{margin:12px 0;padding:12px 14px;border:1px solid rgba(46,230,168,.2);border-radius:12px;background:rgba(46,230,168,.055);font-weight:650;font-size:13px;line-height:1.5}
+.pipbook-plan-summary{display:grid;grid-template-columns:62px 1fr;gap:8px 12px;margin:14px 0;padding:14px;border:1px solid var(--line,rgba(255,255,255,.09));border-radius:12px}
+.pipbook-plan-summary strong{font-size:12px;letter-spacing:.06em;color:var(--accent,#2ee6a8)}
+.pipbook-plan-summary span{font-size:13px;line-height:1.45;color:var(--muted,#a8b4ae)}

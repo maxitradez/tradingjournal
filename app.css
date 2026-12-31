@@ -9,15 +9,7 @@ img { max-width: 100%; }
 
 /* Layout concept: a navy ledger app. Condensed masthead with a beige bar, a section nav, then one view at a time. A floating "Log trade" button opens a drawer so logging is two taps from anywhere. Navy with beige text is the default; beige with navy text follows a light system theme. */
 
-@media (prefers-color-scheme: light) {
-  :root:not([data-theme="dark"]) {
-    color-scheme: light;
-    --bg: #f1e8d6; --surface: #f8f1e3; --surface-2: #e9dec7; --line: #d8caad; --line-strong: #b5a47f;
-    --fg: #0f1d3d; --muted: #55607e; --faint: #8b8a84;
-    --accent: #14285a; --accent-hot: #1d3a85; --on-accent: #f1e8d6;
-    --win: #1b7f55; --loss: #b3302f; --amber: #8a6410;
-  }
-}
+
 
 * { box-sizing: border-box; }
 html.lock { overflow: hidden; }
@@ -366,25 +358,7 @@ body.profile-required .wrap,body.profile-required #fab { display:none; }
    are intentionally unchanged.
    -------------------------------------------------------------------------- */
 
-@media (prefers-color-scheme: light) {
-  :root:not([data-theme="dark"]) {
-    color-scheme: light;
-    --bg: #f4f6f8;
-    --surface: #ffffff;
-    --surface-2: #edf1f5;
-    --line: #e0e6ed;
-    --line-strong: #c7d1dc;
-    --fg: #172334;
-    --muted: #647386;
-    --faint: #8b98a8;
-    --accent: #16845f;
-    --accent-hot: #0d704f;
-    --on-accent: #ffffff;
-    --win: #16845f;
-    --loss: #c44e55;
-    --amber: #936719;
-  }
-}
+
 
 body { font-family: var(--font-body); line-height: 1.55; }
 h1, h2, h3, .stat-value, .score-label, .cal-title, .goal-v,
@@ -588,17 +562,7 @@ td { border-bottom-color: var(--line); }
    Electric blue is reserved for actions; sand remains the editorial accent.
    -------------------------------------------------------------------------- */
 
-@media (prefers-color-scheme: light) {
-  :root:not([data-theme="dark"]) {
-    color-scheme: dark;
-    --bg: #202123; --surface: #292a2c; --surface-2: #343537;
-    --line: #45433f; --line-strong: #625d53;
-    --fg: #eee6d8; --muted: #c0b6a6; --faint: #938a7c;
-    --accent: #d8c7a8; --accent-hot: #eee1c8; --on-accent: #252321;
-    --action: #318cff; --action-hover: #5aa2ff;
-    --win: #79c9a5; --loss: #e28b88; --amber: #d8b879;
-  }
-}
+
 
 .btn-primary, .btn-primary:hover {
   background: var(--action);
@@ -1853,25 +1817,7 @@ input::placeholder,textarea::placeholder { color:#7F8DA2; }
    The device's light-mode preference was overriding --fg/--muted on dark cards.
    PIPBOOK's selected Midnight Cobalt workspace stays dark regardless of OS mode.
 */
-@media (prefers-color-scheme: light) {
-  :root:not([data-theme="dark"]) {
-    color-scheme:dark;
-    --bg:#0D1422;
-    --surface:#1D293A;
-    --surface-2:#172235;
-    --line:#2A3A52;
-    --line-strong:#40536F;
-    --fg:#F3F6FC;
-    --muted:#AAB6C8;
-    --faint:#7F8DA2;
-    --accent:#4778F5;
-    --accent-hot:#89A7FF;
-    --on-accent:#FFFFFF;
-    --win:#36B58E;
-    --loss:#D86F78;
-    --amber:#D0AC68;
-  }
-}
+
 
 
 /* Playbook cards: explicit readable text on Slate surfaces. */
@@ -2058,17 +2004,7 @@ input::placeholder,textarea::placeholder { color:#8999AE; }
 #v-playbooks .pb .pb-stats b.pos { color:var(--color-positive); }
 #v-dashboard .stats .stat .stat-value.neg,
 #v-playbooks .pb .pb-stats b.neg { color:#E87979; }
-@media (prefers-color-scheme:light) {
-  :root:not([data-theme="dark"]) {
-    color-scheme:dark;
-    --bg:#0A0C0F;--surface:#151A22;--surface-2:#1B212B;
-    --line:#2A3240;--line-strong:#3A4556;
-    --fg:#F4F7FB;--muted:#B8C4D5;--faint:#8999AE;
-    --accent:var(--color-positive);--accent-hot:var(--color-positive);--on-accent:#06251B;
-    --action:var(--color-positive);--action-hover:var(--color-positive);
-    --win:var(--color-positive);--loss:#E87979;--amber:#D6B56D;
-  }
-}
+
 
 
 
@@ -5351,10 +5287,7 @@ details.sec>summary { min-height:42px; color:var(--fg); font:600 13px var(--font
    Brand accent is periwinkle so green/red stay reserved for profit/loss.
    ========================================================================== */
 
-:root:root
 
-html,html
-html body, html body.account-required { max-width:100%; overflow-x:clip; background:var(--bg); color:var(--fg); font-family:var(--font-body); font-size:16px; }
 ::selection { background:var(--accent); color:var(--on-accent); }
 :focus-visible { outline:2px solid var(--accent-hot); outline-offset:3px; }
 

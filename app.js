@@ -1691,7 +1691,6 @@
       h('p', { class: 'hint', style: 'margin:0 0 12px', text: 'Download every trade as a CSV file you can open in Excel or Google Sheets.' }));
     data.appendChild(h('div', { class: 'form-actions' }, h('button', { class: 'btn', type: 'button', text: 'Download trades as CSV', onclick: function () { exportCsv(data); } })));
     var g = h('div', { class: 'grid g-two' }); g.appendChild(acct); g.appendChild(data); box.appendChild(g);
-    box.appendChild(billingPanel());
   }
 
   /* ---------- Claude review ---------- */
@@ -2335,8 +2334,8 @@
 
   function setView(name) {
     if (VIEWS.indexOf(name) < 0) name = 'dashboard';
-    if (authUser && pipbookProActive === false && ['playbooks','reports','insights'].indexOf(name) >= 0) {
-      toast('Playbooks, Reports and Analytics are included with PIPBOOK Pro. Upgrade in Settings to unlock them.');
+    if (authUser && pipbookProActive === false && ['playbooks','reports'].indexOf(name) >= 0) {
+      toast('Playbooks, Reports and Analytics are included with PIPBOOK Pro. Upgrade in Profile to unlock them.');
       name = 'settings';
     }
     state.view = name;
@@ -2511,6 +2510,6 @@
     }).observe(document.querySelector('.wrap'));
   }
   var billingReturn = new URLSearchParams(location.search).get('billing') === 'callback';
-  setView(billingReturn ? 'settings' : location.hash.replace('#', ''));
+  setView(billingReturn ? 'profile' : location.hash.replace('#', ''));
   init();
 })();

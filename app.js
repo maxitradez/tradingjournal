@@ -1919,7 +1919,7 @@
   }
 
   /* ---------- routing + render ---------- */
-  var RENDER = { dashboard: viewDashboard, calendar: viewCalendar, trades: viewTrades, playbooks: viewPlaybooks, reports: viewReports, insights: viewInsights, settings: viewSettings, profile: function (box) { if (window.MaxiProfileUI) window.MaxiProfileUI.render(box); else box.textContent = 'Profile is loading…'; } };
+  var RENDER = { dashboard: viewDashboard, calendar: viewCalendar, trades: viewTrades, playbooks: viewPlaybooks, reports: viewReports, insights: viewInsights, settings: viewSettings, profile: function (box) { if (window.MaxiProfileUI) window.MaxiProfileUI.render(box); else box.textContent = 'Profile is loading…'; var setup = h('section', { class: 'panel profile-workspace-links' }); setup.appendChild(h('p', { class: 'eyebrow', text: 'WORKSPACE PREFERENCES' })); setup.appendChild(h('h2', { text: 'Trading setup' })); setup.appendChild(h('p', { class: 'hint', text: 'Manage your account defaults, risk settings and trading limits.' })); var openSetup = h('button', { class: 'btn', type: 'button', text: 'Open trading setup' }); openSetup.addEventListener('click', function () { setView('settings'); }); setup.appendChild(openSetup); box.appendChild(setup); box.appendChild(billingPanel()); } };
   function renderView() {
     document.body.classList.toggle('dashboard-active', state.view === 'dashboard');
     Array.prototype.forEach.call(document.querySelectorAll('.mobile-bottom-nav a'), function(link){var target=(link.getAttribute('href')||'').replace('#','');link.classList.toggle('is-active',target===state.view||(target==='insights'&&state.view==='profile'));});
